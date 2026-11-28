@@ -16,25 +16,14 @@ export class FolderServices {
   directory = signal<Folder | undefined>(undefined);
   folder_root = signal<Folder | undefined>(undefined);
 
-  // notes signals
-  current_content = signal<string>('');
-  old_content = signal<string>('');
-  current_dir = signal<string>('');
-  current_note = signal<Note>({
-    title: '',
-    extension: '',
-    dir: '',
-    linked_marks: [],
-  });
+  // Entity temps for create/rename popups
   file_to_rename = signal<Note | null>(null);
   file_to_create = signal<Note | null>(null);
   folder_to_rename = signal<Folder | null>(null);
   folder_to_create = signal<Folder | null>(null);
-  notes_array = signal<Note[]>([]);
 
-  //notes_searcher
-  show_notes_searcher = signal(false);
-  is_from_link_note = false;
+  // Notes tree array
+  notes_array = signal<Note[]>([]);
 
   async init() {
     await invoke<Folder>('get_notes_folders', {})
@@ -73,22 +62,6 @@ export class FolderServices {
     this.is_from_extended_sidebar.set(false);
     this.folder_selected.set(null);
     this.file.set(null);
-  }
-
-  open_file(note: Note, folder: Folder | undefined) {
-    const dir = note.dir;
-
-    invoke('get_note', { dir })
-      .then((v) => {
-        this.current_content.set(v as string);
-        this.old_content.set(v as string);
-        this.current_dir.set(folder?.dir ?? '');
-
-        this.current_note.set(note);
-      })
-      .catch(() => {
-        console.error('No se pudo abrir la nota:', dir);
-      });
   }
 
   enable_create_folder() {
@@ -140,40 +113,6 @@ export class FolderServices {
     this.folder_to_create.set(null);
   }
 
-  create_new_note(file_name: string) {
-    if (!this.folder_selected()) this.folder_selected.set(this.folder_root()!);
-
-    const dir = this.folder_selected()?.dir;
-
-    invoke<Note>('create_new_note', { dir, title: file_name, extension: 'txt' }).then((res) => {
-      const new_note = res;
-
-      if (this.file_to_create()) {
-        this.file_to_create.update((n) => {
-          n!.title = new_note.title;
-          n!.extension = new_note.extension;
-          n!.dir = new_note.dir;
-
-          return n;
-        });
-      } else {
-        this.folder_root()?.files.push(new_note);
-      }
-
-      this.notes_array.update((map) => {
-        map.push(new_note);
-        return map;
-      });
-
-      this.current_content.set('');
-      this.old_content.set('');
-      this.current_note.set(new_note);
-      this.current_dir.set(dir ?? '');
-      this.file_to_create.set(null);
-      this.close_folder_option();
-    });
-  }
-
   async create_new_folder(folder_name: string) {
     const dir = this.folder_selected()?.dir;
 
@@ -214,39 +153,6 @@ export class FolderServices {
   finish_to_rename() {
     this.file_to_rename.set(null);
     this.folder_to_rename.set(null);
-  }
-
-  //Note Searcher
-  link_note() {
-    this.is_from_link_note = true;
-    this.show_notes_searcher.set(true);
-  }
-
-  async update_file_name(dir: string, newDir: string, new_title: string) {
-    invoke('update_file_name', {
-      dir,
-      newDir,
-    })
-      .then(() => {
-        this.folder_selected.update((folder) => {
-          folder?.files.forEach((f) => {
-            if (f.title == this.current_note().title) {
-              f.title = new_title;
-              return;
-            }
-          });
-
-          return folder;
-        });
-
-        this.current_note.update((note) => {
-          note.title = new_title;
-          return note;
-        });
-      })
-      .catch((e) => {
-        console.error(e);
-      });
   }
 
   async update_name_from_sidebar(new_title: string, is_dir: boolean) {

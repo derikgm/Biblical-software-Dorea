@@ -1,56 +1,136 @@
-<div class="w-full h-full pt-2 space-y-4 text-2xl">
-  <button
-    class="border rounded px-2 bg-blue-400 text-white font-bold hover:bg-blue-500 dark:bg-blue-800 dark:border-gray-700 dark:hover:bg-blue-600"
-    (click)="get_avaliable_bibles()"
-  >
-    Get list of available Bibles
-  </button>
+<div class="w-full h-full pt-4 pb-6 space-y-6 text-lg">
+  <header class="space-y-1">
+    <h1 class="text-3xl font-bold">{{ lang.data()?.settings?.title }}</h1>
+    <p class="text-base opacity-80">{{ lang.data()?.settings?.description }}</p>
+  </header>
 
-  <div class="w-full flex justify-between">
-    <p>Select bible:</p>
+  <section class="surface-raised rounded-lg border-2 border-blue-400 p-4 space-y-3">
+    <h2 class="text-2xl font-bold">{{ lang.data()?.settings?.language }}</h2>
+    <p class="text-base opacity-80">{{ lang.data()?.settings?.language_description }}</p>
 
     <select
-      #select_bible_element
-      class="cursor-pointer dark:bg-gray-800 border rounded outline outline-none"
-      (change)="select_bible($event.target)"
+      id="language-select"
+      #language_select_element
+      class="cursor-pointer w-full rounded border border-gray-500 dark:bg-gray-700 px-2 py-2 text-lg"
+      [attr.aria-label]="lang.data()?.settings?.language"
+      [value]="lang.current_language()"
+      (change)="select_language($event.target)"
     >
-      @if (!bible_services.bible()) {
-      <option value="">None</option>
-      } @for (avible_bible of available_biblies(); track $index) {
-      <option [value]="avible_bible.abbreviation">
-        {{avible_bible.abbreviation}} ({{avible_bible.lang}})
-      </option>
+      @for (language of lang.available_languages(); track language.code) {
+      <option [value]="language.code">{{ language.name }}</option>
       }
     </select>
-  </div>
+  </section>
 
-  <div class="w-full flex justify-between">
-    <p>Download bible:</p>
+  @if (bible_services.bible(); as bible) {
+  <section class="surface-raised rounded-lg border-2 border-blue-400 p-4 space-y-3">
+    <h2 class="text-2xl font-bold">{{ lang.data()?.settings?.current_bible }}</h2>
 
-    <select
-      (change)="download_bible($event.target)"
-      class="cursor-pointer dark:bg-gray-800 border rounded outline outline-none"
-    >
-      @for (bibles_per_language of bibles_per_language(); track $index) {
-      <optgroup [label]="bibles_per_language[0]" class="text-center">
-        @for (bible of bibles_per_language[1]; track bible.abbreviation) {
-        <option
-          [title]="bible.translation"
-          [value]="`${bibles_per_language[0]}|${bible.abbreviation}`"
-          class="text-left cursor-pointer"
-          [class.downloaded-bible]="is_downloaded_bible(bible.abbreviation)"
-        >
-          {{ bible.abbreviation }}
+    <div class="space-y-2">
+      <p class="text-lg font-semibold">{{ bible.abbreviation }} — {{ bible.translation }}</p>
+
+      <label class="block text-base font-semibold" for="bible-select">
+        {{ lang.data()?.settings?.select_bible }}
+      </label>
+      <select
+        id="bible-select"
+        #select_bible_element
+        class="cursor-pointer w-full rounded border border-gray-500 dark:bg-gray-700 px-2 py-2 text-lg"
+        (change)="select_bible($event.target)"
+      >
+        @if (available_biblies().length === 0) {
+        <option value="">None</option>
+        } @for (avible_bible of available_biblies(); track avible_bible.abbreviation) {
+        <option [value]="avible_bible.abbreviation">
+          {{ avible_bible.abbreviation }} ({{ avible_bible.lang }})
         </option>
         }
-      </optgroup>
-      }
-    </select>
-  </div>
-</div>
-
-<style>
-  .downloaded-bible {
-    @apply text-green-500 border-b border-b-green-500 font-bold;
+      </select>
+    </div>
+  </section>
+  } @else {
+  <section class="surface-raised rounded-lg border-2 border-blue-400 p-4 space-y-3">
+    <h2 class="text-2xl font-bold">{{ lang.data()?.settings?.current_bible }}</h2>
+    <p>{{ lang.data()?.bible_empty }}</p>
+  </section>
   }
-</style>
+
+  <section class="surface-raised rounded-lg border-2 border-blue-400 p-4 space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-2xl font-bold">{{ lang.data()?.settings?.download_bible }}</h2>
+      <button
+        type="button"
+        class="rounded-lg bg-blue-400 hover:bg-blue-500 text-white font-bold px-4 py-2 disabled:bg-blue-300 disabled:cursor-not-allowed"
+        (click)="get_available_bibles()"
+        [disabled]="is_loading_available()"
+      >
+        {{ lang.data()?.settings?.get_list }}
+      </button>
+    </div>
+
+    @if (download_status() === 'downloading') {
+    <div class="space-y-2">
+      <div
+        class="w-full h-4 rounded-full bg-gray-300 dark:bg-gray-700 overflow-hidden"
+        role="progressbar"
+        aria-label="{{ lang.data()?.settings?.downloading }}"
+        [attr.aria-valuenow]="download_progress()"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+        <div
+          class="h-full bg-blue-400 rounded-full transition-all"
+          [style.width]="download_progress() + '%'"
+        ></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p>{{ lang.data()?.settings?.downloading }} {{ downloading_abbreviation() }}</p>
+        <p>{{ download_progress() }}%</p>
+      </div>
+
+      <button
+        type="button"
+        class="rounded-lg border-2 border-blue-400 text-blue-500 dark:text-blue-400 font-bold px-4 py-2 disabled:opacity-50"
+        (click)="cancel_download()"
+      >
+        {{ lang.data()?.settings?.cancel }}
+      </button>
+    </div>
+    } @else if (download_status() === 'completed') {
+    <p>{{ lang.data()?.settings?.download_completed }}</p>
+    } @else if (download_status() === 'error') {
+    <p>{{ lang.data()?.settings?.download_error }}</p>
+    } @else if (download_status() === 'cancelled') {
+    <p>{{ lang.data()?.settings?.download_cancelled }}</p>
+    } @if (download_groups().length > 0) { @for (group of download_groups(); track group.language) {
+    <div class="space-y-2">
+      <h3 class="text-xl font-bold">{{ group.language }}</h3>
+      <ul class="space-y-2">
+        @for (bible of group.bibles; track bible.abbreviation) {
+        <li
+          class="flex flex-wrap items-center justify-between gap-2 rounded border border-gray-300 dark:border-gray-600 p-2"
+        >
+          <div class="space-y-0">
+            <p class="font-semibold">{{ bible.translation }}</p>
+            <p class="text-sm opacity-70">{{ bible.abbreviation }}</p>
+          </div>
+
+          <button
+            type="button"
+            class="rounded-lg bg-blue-400 hover:bg-blue-500 text-white font-bold px-4 py-2 disabled:bg-blue-300 disabled:cursor-not-allowed"
+            (click)="download_bible(bible)"
+            [disabled]="is_downloading(bible.abbreviation)"
+          >
+            {{ is_downloaded_bible(bible.abbreviation) ? lang.data()?.settings?.downloaded :
+            lang.data()?.settings?.download }}
+          </button>
+        </li>
+        }
+      </ul>
+    </div>
+    } } @else {
+    <p>{{ lang.data()?.settings?.no_list }}</p>
+    }
+  </section>
+</div>

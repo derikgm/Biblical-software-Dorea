@@ -1,3 +1,8 @@
+export interface LanguageOption {
+  code: string;
+  name: string;
+}
+
 export interface LanguageSettings {
   change_to: {
     option_name: string;
@@ -17,4 +22,24 @@ export interface LanguageSettings {
   };
   close: string;
   bible_empty: string;
+  settings?: SettingsOptions;
+}
+
+export interface SettingsOptions {
+  title?: string;
+  description?: string;
+  current_bible?: string;
+  select_bible?: string;
+  download_bible?: string;
+  get_list?: string;
+  no_list?: string;
+  downloading?: string;
+  download_completed?: string;
+  download_cancelled?: string;
+  download_error?: string;
+  cancel?: string;
+  download?: string;
+  downloaded?: string;
+  language?: string;
+  language_description?: string;
 }

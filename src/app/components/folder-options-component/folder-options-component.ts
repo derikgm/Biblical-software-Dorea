@@ -9,10 +9,11 @@ import {
 } from '@angular/core';
 import { FolderServices } from '../../services/folder-services';
 import { LanguageServices } from '../../services/language-services';
+import { FocusTrapDirective } from '../../directives/focus-trap.directive';
 
 @Component({
   selector: 'app-folder-options',
-  imports: [],
+  imports: [FocusTrapDirective],
   templateUrl: './folder-options-component.html',
   styleUrl: './folder-options-component.css',
 })

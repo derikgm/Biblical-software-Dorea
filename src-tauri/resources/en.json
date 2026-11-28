@@ -1,20 +1,38 @@
 {
-    "change_to" : {
-        "option_name":"Change to",
-        "row":"row",
-        "lineal": "lineal"
-    },
-    "folder": {
-        "create_new_folder": "Create new folder",
-        "create_new_note": "Create new note",
-        "change_name": "Change name",
-        "delete": "Delete"
-    },
-    "notes": {
-        "file_empty": "This file is empty",
-        "no_linked_verse": "No linked verses to this note",
-        "add_new_note": "Add new note"
-    },
-    "close": "close",
-    "bible_empty": "There is no Bible available; please download one from the options panel."
+  "change_to": {
+    "option_name": "Change to",
+    "row": "row",
+    "lineal": "lineal"
+  },
+  "folder": {
+    "create_new_folder": "Create new folder",
+    "create_new_note": "Create new note",
+    "change_name": "Change name",
+    "delete": "Delete"
+  },
+  "notes": {
+    "file_empty": "This file is empty",
+    "no_linked_verse": "No linked verses to this note",
+    "add_new_note": "Add new note"
+  },
+  "close": "close",
+  "bible_empty": "There is no Bible available; please download one from the options panel.",
+  "settings": {
+    "title": "Settings",
+    "description": "Manage the Bible you read and the downloads.",
+    "current_bible": "Current Bible",
+    "select_bible": "Select a Bible",
+    "download_bible": "Download Bible",
+    "get_list": "Get list of available Bibles",
+    "no_list": "There are no downloadable Bibles yet.",
+    "downloading": "Downloading",
+    "download_completed": "Download completed",
+    "download_cancelled": "Download cancelled",
+    "download_error": "Download failed. Please try again.",
+    "cancel": "Cancel",
+    "download": "Download",
+    "downloaded": "Downloaded",
+    "language": "Language",
+    "language_description": "Choose the interface language."
+  }
 }

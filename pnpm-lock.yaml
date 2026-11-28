@@ -30,12 +30,9 @@ importers:
         specifier: ^34.0.0
         version: 34.0.0
       '@ng-icons/core':
-        specifier: ^32.5.0
-        version: 32.5.0(@angular/common@20.3.29(@angular/core@20.3.29(@angular/compiler@20.3.29)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@20.3.29(@angular/compiler@20.3.29)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2)
+        specifier: ^34.0.0
+        version: 34.0.0(@angular-devkit/schematics@20.3.34(chokidar@4.0.3))(@angular/common@20.3.29(@angular/core@20.3.29(@angular/compiler@20.3.29)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@20.3.29(@angular/compiler@20.3.29)(rxjs@7.8.2)(zone.js@0.15.1))(@schematics/angular@20.3.34(chokidar@4.0.3))(rxjs@7.8.2)
       '@ng-icons/heroicons':
-        specifier: ^32.5.0
-        version: 32.5.0
-      '@ng-icons/material-file-icons':
         specifier: ^34.0.0
         version: 34.0.0
       '@ng-icons/material-icons':
@@ -1003,18 +1000,17 @@ packages:
   '@ng-icons/coolicons@34.0.0':
     resolution: {integrity: sha512-c1kaPOTtPGMH8w8/HoW42GfEImyY+HkyHuCJ29EDbJ/QCOBiHuyG1VVTwbjQ2VXDI5OFY0WszyyGeCF5m8JfkQ==}
 
-  '@ng-icons/core@32.5.0':
-    resolution: {integrity: sha512-6zAXQ5vryaclOWEVzprFJjJAW6NSOl0eBm+I6BwmcMk+vR+1vHU82DNpNTbUE9Wn4CGXEP1yd+S+pTKIaRTXjg==}
+  '@ng-icons/core@34.0.0':
+    resolution: {integrity: sha512-SrL8dBApSKzXhihEGmiJ/tAj+wSvt6XmZJOAzUTVcgkuV0YuL1WCHVfAwXgQHVG5Te27JkjyXd2n76pNFMuekw==}
     peerDependencies:
-      '@angular/common': '>=20.0.0'
-      '@angular/core': '>=20.0.0'
+      '@angular-devkit/schematics': '>=21.0.0'
+      '@angular/common': '>=21.0.0'
+      '@angular/core': '>=21.0.0'
+      '@schematics/angular': '>=21.0.0'
       rxjs: ^6.5.3 || ^7.4.0
 
-  '@ng-icons/heroicons@32.5.0':
-    resolution: {integrity: sha512-sHtS+K8r77+lLjBAZ02XvTU/Q3HdeJgTRPPHJ9GN3d5E3qSFyw44DQWp+kxliL4Z8dbCRuKvO1aCuQIYoTyyzQ==}
-
-  '@ng-icons/material-file-icons@34.0.0':
-    resolution: {integrity: sha512-SD+oOnCYarknidqvfMNvQec/bb3IRfJU6KmafQ6Qe8o2kE1jHgXjgl2NimAR0Rjv8fg9le/qSvZdyX3pEyc3rg==}
+  '@ng-icons/heroicons@34.0.0':
+    resolution: {integrity: sha512-AaqKzmKuLFnKsL1SZ74c+LzbjNRORkVdJR6dEKMdMPkOjOLvD8SXlDmEgHv/ufWOSLa8ODk5mtNTNCl5lDZxLQ==}
 
   '@ng-icons/material-icons@34.0.0':
     resolution: {integrity: sha512-LGE7sszwDxwIrLo0JnLg/ZVZfZY3wOyJmvApe94E2hWR582FO7IIjI4lwoO2Lz3Sbnrk0nTm42JlbewX8q/+lg==}
@@ -3966,18 +3962,16 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
-  '@ng-icons/core@32.5.0(@angular/common@20.3.29(@angular/core@20.3.29(@angular/compiler@20.3.29)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@20.3.29(@angular/compiler@20.3.29)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2)':
+  '@ng-icons/core@34.0.0(@angular-devkit/schematics@20.3.34(chokidar@4.0.3))(@angular/common@20.3.29(@angular/core@20.3.29(@angular/compiler@20.3.29)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@20.3.29(@angular/compiler@20.3.29)(rxjs@7.8.2)(zone.js@0.15.1))(@schematics/angular@20.3.34(chokidar@4.0.3))(rxjs@7.8.2)':
     dependencies:
+      '@angular-devkit/schematics': 20.3.34(chokidar@4.0.3)
       '@angular/common': 20.3.29(@angular/core@20.3.29(@angular/compiler@20.3.29)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2)
       '@angular/core': 20.3.29(@angular/compiler@20.3.29)(rxjs@7.8.2)(zone.js@0.15.1)
+      '@schematics/angular': 20.3.34(chokidar@4.0.3)
       rxjs: 7.8.2
       tslib: 2.8.1
 
-  '@ng-icons/heroicons@32.5.0':
-    dependencies:
-      tslib: 2.8.1
-
-  '@ng-icons/material-file-icons@34.0.0':
+  '@ng-icons/heroicons@34.0.0':
     dependencies:
       tslib: 2.8.1
 

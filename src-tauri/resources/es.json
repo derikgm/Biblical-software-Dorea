@@ -1,0 +1,38 @@
+{
+  "change_to": {
+    "option_name": "Cambiar a",
+    "row": "fila",
+    "lineal": "lineal"
+  },
+  "folder": {
+    "create_new_folder": "Crear carpeta",
+    "create_new_note": "Crear nota",
+    "change_name": "Cambiar nombre",
+    "delete": "Eliminar"
+  },
+  "notes": {
+    "file_empty": "Este archivo está vacío",
+    "no_linked_verse": "Esta nota no tiene versículos vinculados",
+    "add_new_note": "Añadir nota"
+  },
+  "close": "cerrar",
+  "bible_empty": "No hay ninguna Biblia disponible; descarga una desde el panel de opciones.",
+  "settings": {
+    "title": "Ajustes",
+    "description": "Gestiona la Biblia que lees y las descargas.",
+    "current_bible": "Biblia actual",
+    "select_bible": "Seleccionar una Biblia",
+    "download_bible": "Descargar Biblia",
+    "get_list": "Obtener lista de Biblias disponibles",
+    "no_list": "Todavía no hay Biblias descargables.",
+    "downloading": "Descargando",
+    "download_completed": "Descarga completada",
+    "download_cancelled": "Descarga cancelada",
+    "download_error": "La descarga falló. Inténtalo de nuevo.",
+    "cancel": "Cancelar",
+    "download": "Descargar",
+    "downloaded": "Descargada",
+    "language": "Idioma",
+    "language_description": "Elige el idioma de la interfaz."
+  }
+}

@@ -17,25 +17,19 @@ import { FontSettingsServices } from '../../services/font-settings-services';
 import { MarkerComponent } from '../../components/marker-component/marker-component';
 import { BibleServices } from '../../services/bible-services';
 import { VisibleDirective } from '../../directives/visible-directive';
-import { provideIcons } from '@ng-icons/core';
-import { heroBars3, heroBars3CenterLeft, heroEquals, heroPause } from '@ng-icons/heroicons/outline';
+import { provideBibleControlIcons } from '../../components/bible-icons';
 import { BibleOptionComponent } from '../../components/bible-option-component/bible-option-component';
 import { GlobalSettingsServices } from '../../services/global-settings-services';
 import { LanguageServices } from '../../services/language-services';
 import { MarkerServices } from '../../services/marker-services';
+import { BibleRenderService } from '../../services/bible-render.service';
 import { MarkOptionsComponent } from '../../components/mark-options-component/mark-options-component';
+import { MARK_HIGHLIGHTS } from '../../components/mark-highlights';
 
 @Component({
   selector: 'app-main-page',
   imports: [MarkerComponent, VisibleDirective, BibleOptionComponent, MarkOptionsComponent],
-  providers: [
-    provideIcons({
-      row: heroBars3,
-      lineal: heroBars3CenterLeft,
-      right: heroEquals,
-      top: heroPause,
-    }),
-  ],
+  providers: [provideBibleControlIcons()],
   templateUrl: './main-page.html',
 })
 export class MainPage implements OnInit, AfterViewInit, OnDestroy {
@@ -51,6 +45,7 @@ export class MainPage implements OnInit, AfterViewInit, OnDestroy {
   fontSettingsServices = inject(FontSettingsServices);
   bible_services = inject(BibleServices);
   marker_services = inject(MarkerServices);
+  bible_render = inject(BibleRenderService);
   gss = inject(GlobalSettingsServices);
   lang = inject(LanguageServices);
 
@@ -203,9 +198,9 @@ export class MainPage implements OnInit, AfterViewInit, OnDestroy {
   showMarker(event: MouseEvent) {
     if (document.getSelection() && !document.getSelection()?.isCollapsed) {
       this.rangeSelected = document.getSelection()?.getRangeAt(0);
-      this.marker_component.nativeElement.classList.remove('hidden');
+      this.is_marker_open.set(true);
 
-      const pos = calc_floating_options_position(
+      const pos = this.bible_render.calc_floating_options_position(
         this.marker_component.nativeElement,
         event.layerX,
         event.layerY,
@@ -214,15 +209,15 @@ export class MainPage implements OnInit, AfterViewInit, OnDestroy {
       this.y_marker_position.set(pos.y);
       this.x_marker_position.set(pos.x);
     } else {
-      this.marker_component.nativeElement.classList.add('hidden');
+      this.is_marker_open.set(false);
     }
   }
 
   show_mark_options(event: MouseEvent, mark_index: number, mark_book: number) {
-    this.mark_options_component.nativeElement.classList.remove('hidden');
+    this.is_mark_options_open.set(true);
     event.stopPropagation();
 
-    const pos = calc_floating_options_position(
+    const pos = this.bible_render.calc_floating_options_position(
       this.mark_options_component.nativeElement,
       event.layerX,
       event.layerY,
@@ -235,7 +230,7 @@ export class MainPage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   close_mark_options() {
-    this.mark_options_component.nativeElement.classList.add('hidden');
+    this.is_mark_options_open.set(false);
   }
 
   @HostListener('wheel', ['$event'])
@@ -243,6 +238,42 @@ export class MainPage implements OnInit, AfterViewInit, OnDestroy {
     if (event.ctrlKey) {
       event.preventDefault(); // Por si acaso...
       this.fontSettingsServices.changeSize(event.deltaY > 0 ? false : true);
+    }
+  }
+
+  /** Atajos de teclado para el zoom (Ctrl +/-/0), accesibles sin ratón. */
+  @HostListener('document:keydown', ['$event'])
+  handle_keyboard_zoom(event: KeyboardEvent) {
+    if (!(event.ctrlKey || event.metaKey)) return;
+
+    const target = event.target as HTMLElement | null;
+
+    const is_typing =
+      target?.tagName == 'INPUT' || target?.tagName == 'TEXTAREA' || target?.isContentEditable;
+
+    if (is_typing) return;
+
+    switch (event.key) {
+      case '+':
+      case '=': {
+        event.preventDefault();
+        this.fontSettingsServices.changeSize(true);
+        break;
+      }
+      case '-':
+      case '_': {
+        event.preventDefault();
+        this.fontSettingsServices.changeSize(false);
+        break;
+      }
+      case '0': {
+        event.preventDefault();
+        this.fontSettingsServices.changeSizeNumber(16);
+        break;
+      }
+      default: {
+        return;
+      }
     }
   }
 
@@ -283,7 +314,7 @@ export class MainPage implements OnInit, AfterViewInit, OnDestroy {
     if (is_verse_number) {
       this.rangeSelected = undefined;
       document.getSelection()?.removeAllRanges();
-      this.marker_component.nativeElement.classList.add('hidden');
+      this.is_marker_open.set(false);
     }
   }
 
@@ -308,9 +339,9 @@ export class MainPage implements OnInit, AfterViewInit, OnDestroy {
 
       const current_book_number = (this.current_book()?.nr ?? 1) - 1;
 
-      const mark_index = this.marker_services.marks.get(current_book_number)?.length ?? 0;
+      const mark_index = this.marker_services.marks().get(current_book_number)?.length ?? 0;
 
-      this.paint_several_sections(
+      this.bible_render.paint_several_sections(
         chap_parent,
         +start_verse - 1,
         +end_verse - 1,
@@ -319,6 +350,8 @@ export class MainPage implements OnInit, AfterViewInit, OnDestroy {
         color,
         mark_index,
         current_book_number,
+        (event: MouseEvent, mark_index: number, mark_book: number) =>
+          this.show_mark_options(event, mark_index, mark_book),
       );
 
       this.marker_services.save_mark(color, +start_verse - 1, +end_verse - 1, start, end);
@@ -336,7 +369,7 @@ export class MainPage implements OnInit, AfterViewInit, OnDestroy {
       );
 
       const span = document.createElement('span');
-      span.classList.add(...map_marks[color]);
+      span.classList.add(...MARK_HIGHLIGHTS[color]);
 
       this.rangeSelected.surroundContents(span);
       document.getSelection()?.removeAllRanges();
@@ -344,120 +377,10 @@ export class MainPage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   apply_marks() {
-    requestAnimationFrame(() => {
-      setTimeout(() => {
-        const marks = this.marker_services.marks.get(
-          (this.bible_services.current_book()?.nr ?? 1) - 1,
-        );
-
-        if (marks) {
-          marks.forEach((m, index) => {
-            const chapter = this.div_chapter.get(m.chapter);
-
-            if (m.end_verse == m.start_verse) {
-              //NOTE: El texto plano dentro del span cuenta como nodo ._.
-              const node =
-                chapter?.nativeElement.childNodes[m.start_verse + 1].lastChild?.lastChild;
-
-              if (node) {
-                this.paint_seccion(node, m.start, m.end, m.style, index, m.book);
-              }
-            } else {
-              this.paint_several_sections(
-                chapter?.nativeElement,
-                m.start_verse,
-                m.end_verse,
-                m.start,
-                m.end,
-                m.style,
-                index,
-                m.book,
-              );
-            }
-          });
-        }
-      }, 0);
-    });
+    this.bible_render.apply_marks(
+      (chapter: number) => this.div_chapter.get(chapter)?.nativeElement,
+      (event: MouseEvent, mark_index: number, mark_book: number) =>
+        this.show_mark_options(event, mark_index, mark_book),
+    );
   }
-
-  paint_seccion(
-    node: ChildNode,
-    start: number,
-    end: number,
-    style: number,
-    mark_index: number,
-    mark_book: number,
-  ) {
-    const range = document.createRange();
-
-    const span = document.createElement('span');
-    span.classList.add(...map_marks[style]);
-
-    span.onclick = (event: MouseEvent) => {
-      this.show_mark_options(event, mark_index, mark_book);
-    };
-
-    range.setStart(node, start);
-    range.setEnd(node, end);
-
-    range.surroundContents(span);
-  }
-
-  paint_several_sections(
-    chapter_html_div: HTMLDivElement | undefined,
-    start_verse: number,
-    end_verse: number,
-    start_mark: number,
-    end_mark: number,
-    style: number,
-    mark_index: number,
-    mark_book: number,
-  ) {
-    if (!chapter_html_div) return;
-
-    start_verse++;
-    end_verse++;
-
-    for (let i = start_verse; i <= end_verse; i++) {
-      const node = chapter_html_div.childNodes[i]?.lastChild?.lastChild;
-
-      if (node) {
-        const start = i == start_verse ? start_mark : 0;
-        const end = i == end_verse ? end_mark : (node.textContent?.length ?? 0);
-
-        this.paint_seccion(node, start, end, style, mark_index, mark_book);
-      }
-    }
-  }
-}
-
-const map_marks = [
-  ['select-none', 'hover:cursor-pointer', 'text-white', 'bg-red-700'],
-  ['select-none', 'hover:cursor-pointer', 'text-white', 'bg-blue-700'],
-  ['select-none', 'hover:cursor-pointer', 'text-white', 'bg-green-700'],
-  ['select-none', 'hover:cursor-pointer', 'text-white', 'bg-violet-700'],
-  ['select-none', 'hover:cursor-pointer', 'text-black', 'bg-transparent'],
-];
-
-function calc_floating_options_position(
-  nativeElement: HTMLDivElement,
-  x_event: number,
-  y_event: number,
-) {
-  const marker_width = nativeElement.getBoundingClientRect().width;
-  const marker_height = nativeElement.getBoundingClientRect().height;
-  const father_width = nativeElement?.parentElement?.getBoundingClientRect().width ?? 0;
-
-  const excedent_right = father_width - (marker_width / 2 + x_event);
-  const excedent_left = x_event - marker_width / 2;
-
-  let x_pos = x_event - marker_width / 2;
-
-  if (excedent_right < 0) x_pos = x_pos + excedent_right;
-  if (excedent_left < 0) x_pos = x_pos - excedent_left;
-
-  return {
-    x: x_pos,
-    y: y_event - marker_height - 12,
-  };
 }

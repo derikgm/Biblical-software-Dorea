@@ -1,6 +1,7 @@
-import { Component, ElementRef, inject, input, signal, ViewChild } from '@angular/core';
+import { Component, computed, ElementRef, inject, input, signal, ViewChild } from '@angular/core';
 import { Folder, Note } from '../../interfaces/tree-folder-interfaces';
 import { FolderServices } from '../../services/folder-services';
+import { NotesServices } from '../../services/notes-services';
 import { provideIcons, NgIcon } from '@ng-icons/core';
 import { heroChevronRight, heroChevronDown, heroDocumentText } from '@ng-icons/heroicons/outline';
 import { FocusOnCreateDirective } from '../../directives/focus-on-create.directive';
@@ -27,11 +28,13 @@ export class TreeFolderComponent {
   @ViewChild('create_input') create_input!: ElementRef<HTMLInputElement>;
 
   is_open = signal<boolean>(this.folders()?.open ?? true);
+  folder_icon = computed(() => (this.is_open() ? 'open' : 'close'));
 
   folder_services = inject(FolderServices);
+  notes_services = inject(NotesServices);
 
   open_file(note: Note) {
-    this.folder_services.open_file(note, this.folders());
+    this.notes_services.open_file(note, this.folders());
   }
 
   open_folder() {
@@ -103,7 +106,7 @@ export class TreeFolderComponent {
       }
 
       if (is_dir) this.folder_services.create_new_folder(el.value);
-      else this.folder_services.create_new_note(el.value);
+      else this.notes_services.create_new_note(el.value);
     }
   }
 }

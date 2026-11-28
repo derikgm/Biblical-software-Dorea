@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { provideIcons, NgIcon } from '@ng-icons/core';
 import { matAddLinkOutline, matDeleteOutline } from '@ng-icons/material-icons/outline';
-import { FolderServices } from '../../services/folder-services';
+import { NotesServices } from '../../services/notes-services';
 
 @Component({
   selector: 'app-mark-options',
@@ -26,7 +26,7 @@ import { FolderServices } from '../../services/folder-services';
   `,
 })
 export class MarkOptionsComponent {
-  folder_and_notes_services = inject(FolderServices);
+  notes_services = inject(NotesServices);
 
   options = [
     {
@@ -39,6 +39,6 @@ export class MarkOptionsComponent {
   ];
 
   link_mark() {
-    this.folder_and_notes_services.link_note();
+    this.notes_services.link_note();
   }
 }

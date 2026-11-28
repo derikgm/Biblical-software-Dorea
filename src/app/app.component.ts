@@ -5,6 +5,7 @@ import { TopbarComponent } from './components/topbar-component/topbar-component'
 import { LanguageServices } from './services/language-services';
 import { BibleServices } from './services/bible-services';
 import { FolderServices } from './services/folder-services';
+import { NotesServices } from './services/notes-services';
 import { SpinComponent } from './components/spin-component/spin-component';
 import { GlobalSettingsServices } from './services/global-settings-services';
 import { FontSettingsServices } from './services/font-settings-services';
@@ -29,6 +30,7 @@ import { SearchNoteComponent } from './components/search-note-component/search-n
 export class AppComponent implements AfterViewInit {
   bible_services = inject(BibleServices);
   folder_services = inject(FolderServices);
+  notes_services = inject(NotesServices);
   global_settings_services = inject(GlobalSettingsServices);
   font_settings_services = inject(FontSettingsServices);
   marker_services = inject(MarkerServices);
@@ -58,7 +60,7 @@ export class AppComponent implements AfterViewInit {
           case 'p':
           case 'P': {
             event.preventDefault();
-            this.folder_services.show_notes_searcher.update((v) => !v);
+            this.notes_services.show_notes_searcher.update((v) => !v);
             break;
           }
           default: {

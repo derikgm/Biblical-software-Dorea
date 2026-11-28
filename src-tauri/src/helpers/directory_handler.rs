@@ -4,6 +4,7 @@ use std::{fs, path::Path, path::PathBuf, sync::OnceLock};
 pub const DATA_PATH: &str = "./Data";
 
 pub const ENGLISH_LANG: &str = include_str!("../../resources/en.json");
+pub const SPANISH_LANG: &str = include_str!("../../resources/es.json");
 pub const DEFAULT_SETTINGS: &str = include_str!("../../resources/default_settings.json");
 pub const EXAMPLE_NOTE: &str = include_str!("../../resources/example_note.txt");
 
@@ -51,7 +52,18 @@ pub fn verify_and_create_data_directory() {
 
     if !Path::new(&language_path).exists() {
         let _ = fs::create_dir(&language_path);
-        let _ = fs::write(format!("{}/en.json", language_path), ENGLISH_LANG);
+    }
+
+    // Escribe cada idioma por separado para que las instalaciones existentes
+    // reciban los idiomas añadidos después del primer arranque.
+    let english_file = format!("{}/en.json", language_path);
+    if !Path::new(&english_file).exists() {
+        let _ = fs::write(english_file, ENGLISH_LANG);
+    }
+
+    let spanish_file = format!("{}/es.json", language_path);
+    if !Path::new(&spanish_file).exists() {
+        let _ = fs::write(spanish_file, SPANISH_LANG);
     }
 
     if !Path::new(&note_path).exists() {
@@ -96,6 +108,20 @@ pub fn get_settings_path() -> String {
 
 pub fn get_mark_path() -> String {
     data_dir().join("marks").to_string_lossy().to_string()
+}
+
+/// Ruta del catálogo de biblias descargables. Vive en la raíz de datos (no en
+/// `biblies/`) para que `get_local_bibles()` no lo confunda con una biblia.
+pub fn get_available_bibles_path() -> String {
+    data_dir()
+        .join("available_bibles.json")
+        .to_string_lossy()
+        .to_string()
+}
+
+/// Ruta del archivo que vincula notas con marcas de biblia.
+pub fn get_linked_notes_path() -> String {
+    format!("{}/linked_notes.json", get_note_path())
 }
 
 /// Valida que una ruta (archivo o carpeta) esté dentro del directorio de notas.

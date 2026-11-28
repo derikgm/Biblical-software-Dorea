@@ -29,6 +29,10 @@ pub fn save_settings(settings: Settings) -> Result<bool, String> {
     Ok(true)
 }
 
+fn default_language() -> String {
+    "en".to_string()
+}
+
 #[derive(Deserialize, Serialize, Debug)]
 pub struct Settings {
     font_size: u32,
@@ -36,4 +40,6 @@ pub struct Settings {
     current_book: u32,
     current_chapter: u32,
     current_bible: String,
+    #[serde(default = "default_language")]
+    language: String,
 }

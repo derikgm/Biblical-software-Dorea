@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import {
   heroBookOpen,
@@ -38,6 +38,8 @@ export class SidebarComponent {
   theme_services = inject(ThemeServices);
   folder_services = inject(FolderServices);
   sidebar_settings_services = inject(SidebarSettingsServices);
+
+  theme_icon = computed(() => (this.theme_services.theme() ? 'dark' : 'light'));
 
   ancor_handler(anchor: number) {
     this.sidebar_settings_services.anchor_handler(anchor);

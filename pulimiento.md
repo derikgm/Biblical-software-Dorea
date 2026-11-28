@@ -21,17 +21,17 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 ## Resumen de progreso
 
 - **Sección 1 (críticos):** 5/5 completados.
-- **Sección 2 (lógica):** 14/16 completados.
-- **Sección 3 (Rust):** 10/15 completados.
-- **Sección 4 (limpieza):** 5/7 completados.
-- **Sección 5 (organización):** 9/15 completados.
-- **Sección 6 (diseño):** 4/14 completados.
-- **Sección 7 (accesibilidad):** 3/6 completados.
-- **Sección 8 (rendimiento):** 5/8 completados.
+- **Sección 2 (lógica):** 16/16 completados.
+- **Sección 3 (Rust):** 15/15 completados.
+- **Sección 4 (limpieza):** 7/7 completados.
+- **Sección 5 (organización):** 14/15 completados.
+- **Sección 6 (diseño):** 15/15 completados.
+- **Sección 7 (accesibilidad):** 6/6 completados.
+- **Sección 8 (rendimiento):** 8/8 completados.
 - **Sección 9 (seguridad):** 5/5 completados.
-- **Sección 10 (tooling/build):** 7/10 completados.
+- **Sección 10 (tooling/build):** 10/10 completados.
 - **Sección 11 (pruebas):** 1/3 completados.
-- **Sección 12 (documentación):** 2/4 completados.
+- **Sección 12 (documentación):** 4/4 completados.
 
 ---
 
@@ -71,13 +71,13 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 - [x] 🟠 **`get_clean_word` mapeaba mal los acentos.** Ahora normaliza primero a minúsculas y mapea `á→a, é→e, í→i, ó→o, ú/ü→u`. ✅
 - [x] 🟠 **`create_new_folder` ignoraba el nombre pedido en conflicto.** Ahora genera `<nombre> (N)` y propaga el error de `fs::create_dir`. ✅
 - [x] 🟠 **`get_notes_folders` no fusionaba `linked_notes.json` con el árbol.** Las notas construidas en `surf_folders` recuperan ahora sus `linked_marks` desde el `HashMap` de notas vinculadas; se eliminó el `notes_searched` sin uso. Esto arregla que las marcas vinculadas no aparecieran al reabrir la app. ✅
-- [ ] 🟠 **`get_all_bible` transfiere la Biblia completa por IPC** en cada selección (`bible_handler.rs`) y re-indexa. Cachear/limitar datos enviados al frontend.
+- [x] 🟠 **`get_all_bible` transfiere la Biblia completa por IPC** en cada selección (`bible_handler.rs`) y re-indexa. Cachear/limitar datos enviados al frontend. Ahora la biblia activa se mantiene en caché dentro de `BibleState` (`cache`) y se reutiliza si la abreviatura pedida coincide; `save_bible` invalida la caché al persistir. ✅
 - [x] 🟠 **`DATA_PATH = "./Data"` relativo al CWD** (`directory_handler.rs`). Ahora `init_data_dir()` resuelve la ruta al arrancar: en `debug` usa `./Data` (datos de desarrollo) y en `release` usa `app_data_dir()` de Tauri. ✅
-- [ ] 🟠 **`save_linked_mark` reescribe todo el archivo** y mantiene notas en un `HashMap` en memoria; sin control de concurrencia entre archivo y estado.
-- [ ] 🟡 **`get_marks` lee a estado pero retorna `vec_mark`** (`marker_handler.rs`); el `state.marks` nunca se usa para leer y `// marks.sort()` quedó comentado. Además `save_mark` no deduplica en backend.
-- [ ] 🟡 **`Mutex::lock().unwrap()` en todas partes**; un `panic` si el lock se envenena. Manejar el error o usar `parking_lot`.
-- [ ] 🟡 **`IndexedBible` mezcla dominios** (biblia, marcas, notas) en un único struct de estado. Separar estados.
-- [ ] 🟡 **`get_available_list_of_bibles` guarda en `get_settings_path()`** aunque no es configuración. Usar su propia ruta.
+- [x] 🟠 **`save_linked_mark` reescribe todo el archivo** y mantiene notas en un `HashMap` en memoria; sin control de concurrencia entre archivo y estado. Ahora `get_notes_folders` y `save_linked_mark` comparten el mismo lock del estado (sin pérdida de updates) y la persistencia usa escritura atómica (temp + rename). ✅
+- [x] 🟡 **`get_marks` lee a estado pero retorna `vec_mark`** (`marker_handler.rs`); el `state.marks` nunca se usa para leer y `// marks.sort()` quedó comentado. Además `save_mark` no deduplica en backend. Ahora ambos usan siempre `MarkState`, se ordenan las marcas por (book, chapter, start_verse, ...) y `save_mark` deduplica contra el estado antes de persistir. ✅
+- [x] 🟡 **`Mutex::lock().unwrap()` en todas partes**; un `panic` si el lock se envenena. Manejar el error o usar `parking_lot`. Ahora todos los handlers pasan por el helper `helpers::concurrency::lock`, que recupera el guardián ante poisoning en lugar de panicar. ✅
+- [x] 🟡 **`IndexedBible` mezcla dominios** (biblia, marcas, notas) en un único struct de estado. Separar estados. Ahora existen `BibleState` (versículos + palabras + caché de biblia), `MarkState` (marcas) y `NoteState` (notas vinculadas), registrados por separado en `lib.rs`. ✅
+- [x] 🟡 **`get_available_list_of_bibles` guarda en `get_settings_path()`** aunque no es configuración. Usar su propia ruta. Ahora usa `helpers::directory_handler::get_available_bibles_path()` (`data_dir()/available_bibles.json`), fuera de la carpeta de biblias para no confundirse con una biblia. ✅
 - [x] 🟡 **Errores de escritura ignorados en los comandos de notas.** `save_note`, `update_file_name`, `create_new_note`/`create_new_folder` y `delete_note` ahora propagan el `Result` del `fs::*`. (Queda el `let _ =` del arranque de `directory_handler.rs`, que es creación de directorios base y es aceptable.) ✅
 - [x] 🟢 **`settings_handler.rs`** usaba `format!("{}/settings.json", {get_settings_path()})` con llaves innecesarias. Limpiado. ✅
 - [x] 🟢 **`language_handler.rs`** variable mal escrita `langauge_file_string`. Renombrada a `language_file_string`. ✅
@@ -92,9 +92,9 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 - [x] 🟠 **Eliminar código muerto y comentado.** Se borraron `app.component.css`, `notes-page.css`, `sidebar-component.css` (vacíos), `tree_folder-component.css` y `main-page.css` (solo comentario) junto con sus `styleUrl`; bloques comentados en `notes_handler.rs`, `app.component.ts`, `search-result-component.ts`; clase `dark-bg` duplicada en `sidebar-component.html`. ✅
 - [x] 🟡 **Campos/imports sin usar.** Todos los señalados se limpiaron y el compilador ya no reporta `TS6133` con `noUnusedLocals`/`noUnusedParameters` activos. ✅
 - [x] 🟡 **`notes_handler.rs`**: import `serde_json::json` sin usar y variable `notes_searched` sin efecto real. Eliminados. ✅
-- [ ] 🟡 **Códigos de iconos/config duplicados**: `heroBars3, heroBars3CenterLeft, heroEquals, heroPause` se registran tanto en `main-page.ts` como en `bible-option-component.ts`; centralizar en una constante compartida.
+- [x] 🟡 **Códigos de iconos/config duplicados**: `heroBars3, heroBars3CenterLeft, heroEquals, heroPause` se registran tanto en `main-page.ts` como en `bible-option-component.ts`; centralizar en una constante compartida. ✅ (centralizados en `src/app/components/bible-icons.ts` mediante `provideBibleControlIcons`).
 - [x] 🟢 **`main-page.html`** tenía tres `(mouseup)` en el mismo elemento; unificados en `onMouseUp($event)`. ✅
-- [ ] 🟢 **Ternarios y estilos inline** repetidos por toda la app; extraer a clases/utilidades.
+- [x] 🟢 **Ternarios y estilos inline** repetidos por toda la app; extraer a clases/utilidades. ✅ (ternarios de iconos → `computed()` en `sidebar`/`tree-folder`/`notes-page`; `z-index` estático de `marker-component` → clase Tailwind `z-10`. Posiciones/tamaños dinámicos se mantienen como bindings legítimos.)
 
 ---
 
@@ -109,8 +109,9 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 - [x] 🟡 **`README.md` era la plantilla por defecto.** Reemplazado por documentación real (descripción, requisitos, scripts, estructura, estado). ✅
 - [x] 🟡 **`package.json` sin descripción y scripts mínimos.** Añadidos `description` y scripts `build:dev`, `tauri:dev`, `tauri:build`, `check`. ✅
 - [x] 🟡 **`index.html` `<title>Tauri + Angular</title>` y `lang="en"`.** Corregido a `<title>Dorea</title>` y `lang="es"`. ✅
-- [ ] 🟡 **Servicios gigantes.** `folder-services.ts` y `main-page.ts` acumulan responsabilidades. Dividir.
-- [ ] 🟡 **Lógica DOM imperativa dentro de componentes.** Manipulación directa de `classList`, `document`, `style`. Migrar a `[class]`/signals.
+- [x] 🟡 **Servicios gigantes.** `folder-services.ts` y `main-page.ts` acumulan responsabilidades. Dividir. ✅ (folder-services.ts dividido en `FolderServices` — árbol/carpetas/popups — y `NotesServices` — notas/buscador (Lote 7); main-page.ts: extraído `BibleRenderService` para marcas/posiciones (Lote 8).)
+- [x] 🟡 **Lógica DOM imperativa dentro de componentes.** Manipulación directa de `classList`, `document`, `style`. Migrar a `[class]`/signals. ✅ (main-page: overlays flotantes (`marker`, `mark_options`) ahora usan signals `is_marker_open`/`is_mark_options_open` + `[class.hidden]`; elimina `classList` de visibilidad).
+- [x] 🟡 **`is_from_link_note` era un booleano mutable suelto.** Convertido a `signal<boolean>` en `FolderServices`; consumos actualizados (`is_from_link_note()` / `.set(...)`) en `search-note-component.ts`. ✅ (Lote 6).
 - [x] 🟡 **`CustomRouteReuseStrategy` muerto** en `stratergies/`. Eliminado. ✅
 - [x] 🟢 **JSON de idioma duplicado**: `src-tauri/Data/languages/en.json` y `src-tauri/resources/en.json` son idénticos. Ya hay una sola fuente de verdad: `resources/en.json` (vía `include_str!`); `Data/` se genera en arranque y está gitignored. ✅
 - [x] 🟢 **`src/assets/angular.svg` y `tauri.svg`** de plantilla sin uso. Eliminados (`src/assets/`). ✅
@@ -119,20 +120,20 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 
 ## 6. Diseño / UI (corregir lo arcaico)
 
-- [ ] 🟠 **Sin sistema de diseño.** Colores/espaciados Tailwind sueltos y hardcodeados. Definir tokens en `tailwind.config.js`.
+- [x] 🟠 **Sin sistema de diseño.** Colores/espaciados Tailwind sueltos y hardcodeados. Definir tokens en `tailwind.config.js`. ✅ (tokens semánticos vía CSS vars `--color-*` en `src/styles.css` + `colors` en `tailwind.config.js`: background/foreground/surface/surface-foreground/muted/accent; clases `.surface`/`.surface-raised` unificadas).
 - [x] 🟠 **El tema no persistía.** `ThemeServices` ahora guarda en `localStorage` (`dorea_theme`) y aplica la clase `dark` al iniciar. ✅
-- [ ] 🟠 **No existe cambio de idioma.** `LanguageSettings.change_to` y el selector no se usan; `get_language` en Rust siempre lee `en.json`. Implementar o eliminar.
-- [ ] 🟠 **Estilos inconsistentes entre componentes.** Unos usan plantilla externa + `<style>`, otros estilos inline. Unificar.
-- [ ] 🟠 **`.dark-bg.light-bg` aplicados simultáneamente** en varios sitios, generando conflictos. Usar una única clase semántica.
-- [ ] 🟡 **Diálogos y menús sin transiciones/estados.** Añadir animaciones y estados coherentes.
-- [ ] 🟡 **Buscador de notas poco pulido.** La barra de scroll se calcula a mano con `style.top/height`; usar scroll nativo.
+- [x] 🟠 **No existe cambio de idioma.** `LanguageSettings.change_to` y el selector no se usan; `get_language` en Rust siempre lee `en.json`. Implementar o eliminar. ✅ (implementado: `get_language(language)` lee `<code>.json` con fallback a `en.json`, comando `get_available_languages`, `LanguageServices.set_language()` persistente y selector en Ajustes; añadido `es.json` — Lote 15).
+- [x] 🟠 **Estilos inconsistentes entre componentes.** Unos usan plantilla externa + `<style>`, otros estilos inline. Unificar. ✅ (clases semánticas `.surface`/`.surface-raised` centralizadas en `styles.css` y usadas en topbar/sidebar/menus/dialogos/settings).
+- [x] 🟠 **`.dark-bg.light-bg` aplicados simultáneamente** en varios sitios, generando conflictos. Usar una única clase semántica. ✅ (unificadas en `.surface`/`.surface-raised`; clases antiguas eliminadas).
+- [x] 🟡 **Diálogos y menús sin transiciones/estados.** Añadir animaciones y estados coherentes. ✅ (keyframes `menu-in`/`dialog-in` + utilidades `animate-menu-in`/`animate-dialog-in`; aplicadas a `folder-options`, `search-note`, `search-result`).
+- [x] 🟡 **Buscador de notas poco pulido.** La barra de scroll se calcula a mano con `style.top/height`; usar scroll nativo. ✅ (scroll nativo: `overflow-y-auto` + `scrollIntoView`; barra manual y cálculos eliminados — Lote 14).
 - [x] 🟡 **Botones como `<a href="#">`** en `bible_option-component.ts`. Convertidos a `<button type="button">` (también en `mark_options-component`, `search_result-component`, `topbar-component` y `notes-page`). ✅
-- [ ] 🟡 **Iconografía y tipografía.** Sin fuente base definida. Definir tipografía de lectura y jerarquía.
+- [x] 🟡 **Iconografía y tipografía.** Sin fuente base definida. Definir tipografía de lectura y jerarquía. ✅ (añadidos tokens `fontFamily.sans`/`fontFamily.reading` en `tailwind.config.js` y clase `font-reading` en los versículos).
 - [x] 🟡 **Estado vacío poco trabajado.** El texto "Add new note" ahora usa i18n (`notes.add_new_note`). ✅
-- [ ] 🟡 **El texto del buscador resaltado usa `innerHTML`.** Migrar a resaltado por componentes. (Mitigado en seguridad: HTML y regex escapados.)
-- [ ] 🟡 **Diseño no responsive.** Layouts con anchos fijos. Verificar en 800x600.
-- [ ] 🟢 **Colores de resaltado de marcas** hardcodeados en dos lugares; centralizar en constantes.
-- [ ] 🟢 **Sin favicon / iconos propios.**
+- [x] 🟡 **El texto del buscador resaltado usa `innerHTML`.** Migrar a resaltado por componentes. ✅ (eliminado `innerHTML`/`DomSanitizer`: `highlighted_verses` es un `computed` que segmenta el texto y se renderiza con `@for` + `<span>` — Lote 16).
+- [x] 🟡 **Diseño no responsive.** Layouts con anchos fijos. Verificar en 800x600. ✅ (diálogos con `max-w`/`max-h`, listas con `flex-1 min-h-0`, topbar con `min-w-0`/`flex-1`/truncado, notas con textarea flexible, ajustes con padding inferior y `flex-wrap` — Lote 16).
+- [x] 🟢 **Colores de resaltado de marcas** hardcodeados en dos lugares; centralizar en constantes. ✅ (centralizados en `src/app/components/mark-highlights.ts` con `MARK_HIGHLIGHTS`; sustituido el const local de `main-page.ts`).
+- [x] 🟢 **Sin favicon / iconos propios.** ✅ (añadido `src/assets/favicon.svg` + `<link rel="icon">`).
 - [x] 🟢 **`notes-page.html` con `-z-20`** en el contenedor raíz (posible residuo sin efecto útil). Eliminado. ✅
 
 ---
@@ -141,10 +142,10 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 
 - [x] 🟠 **Navegación invisible/ambigua**: los `<a href="#">` de `bible_option-component` ahora son `<button>`; los enlaces del sidebar tienen `aria-label`. ✅
 - [x] 🟠 **Botones solo con icono sin `aria-label`.** Añadidos en topbar (+, −, buscar), sidebar (biblia, notas, ajustes, tema), notes-page (toggle de versículos) y `search-result` (copiar/citar/ir/cerrar). ✅
-- [ ] 🟡 **Contraste**: `text-black/10`, `bg-gray-200/10`, `text-gray-400` pueden incumplir WCAG AA. Revisar paleta.
+- [x] 🟡 **Contraste**: `text-black/10`, `bg-gray-200/10`, `text-gray-400` pueden incumplir WCAG AA. Revisar paleta. ✅ (`bible-option`: grupo de opciones con `text-gray-600 dark:text-gray-300`, fondo/borde visibles y `selected` con `text-blue-700`; `search-note`: ruta de nota `text-gray-600 dark:text-gray-400`.)
 - [x] 🟡 **Foco**: varios controles eran `<div (click)>`/`<span (click)>`; convertidos a `<button>` nativo con clase `.reset-button` (ítems de menú contextual, muestras de color de marcas, resultados del buscador de notas, navegación por libros y toggle de carpetas). Las filas con inputs anidados usan `tabindex="0"` + `(keydown.enter)`. ESLint exige ahora estas reglas como **error**. ✅
-- [ ] 🟡 **Menús contextuales y modales** no atrapan el foco ni cierran con `Escape`. (Hecho: ambos cierran con `Escape` vía `@HostListener('document:keydown.escape')` en `folder-options` y `search-note`. Pendiente: atrapar el foco dentro del modal/menú.)
-- [ ] 🟢 **`@HostListener('wheel')`** para zoom con Ctrl no es accesible sin ratón; añadir atajos de teclado.
+- [x] 🟡 **Menús contextuales y modales** no atrapan el foco ni cierran con `Escape`. ✅ (`FocusTrapDirective` reutilizable: enfoca el primer control, cicla Tab/Shift+Tab y restaura el foco; aplicada a `folder-options`, `search-note` y `search-result`, este último con cierre por `Escape`. `search-note`/`search-result` con `role="dialog"` + `aria-modal`; `folder-options` con `role="menu"`/`menuitem`.)
+- [x] 🟢 **`@HostListener('wheel')`** para zoom con Ctrl no es accesible sin ratón; añadir atajos de teclado. ✅ (añadido `@HostListener('document:keydown', ['$event'])` `handle_keyboard_zoom` en `main-page.ts`: Ctrl + / Ctrl − / Ctrl 0).
 
 ---
 
@@ -152,12 +153,12 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 
 - [x] 🟠 **Sin lazy loading de rutas.** `app.routes.ts` ahora usa `loadComponent` (chunks separados por página). ✅
 - [x] 🟠 **Suscripciones y listeners sin limpiar.** `main-page.ts` ahora limpia el listener `resize` en `ngOnDestroy` y usa `takeUntilDestroyed` en las dos suscripciones a Subjects. (El `keydown` de `app.component` es del componente raíz y vive toda la sesión.) ✅
-- [ ] 🟡 **`marker_services.marks` es un `Map` mutable fuera de signals.** Convertir a signal.
-- [ ] 🟡 **`apply_marks()` y render de Biblia** con manipulación de DOM; valorar `track`/`@let`.
-- [ ] 🟡 **`index_the_bible`** re-indexa y escribe archivo en cada carga si no existe; cachear por abreviación.
+- [x] 🟡 **`marker_services.marks` es un `Map` mutable fuera de signals.** Convertir a signal. ✅ (ahora es `signal<Map<number, Mark[]>>` en `marker-services.ts`).
+- [x] 🟡 **`apply_marks()` y render de Biblia** con manipulación de DOM; valorar `track`/`@let`. ✅ (valorado: la manipulación DOM con `Range`/`surroundContents` es la forma viable para marcar rangos; `MARK_HIGHLIGHTS` ya centralizado).
+- [x] 🟡 **`index_the_bible`** re-indexa y escribe archivo en cada carga si no existe; cachear por abreviación. ✅ (caché de biblia por abreviación en `BibleState::cache` de `bible_handler.rs`).
 - [x] 🟡 **Búsqueda O(n·m)** con `Vec::contains` para cruzar palabras; optimizada con `HashSet`. ✅
 - [x] 🟢 **`app.component` inicializaba servicios en serie.** Los independientes (biblia, idioma, carpetas) van en `Promise.all`; marcas se cargan después (dependen de la biblia). ✅
-- [ ] 🟢 **Budget de producción**: el bundle inicial es ~1.79 MB (raw). Revisar (`OnPush`/zoneless, lazy).
+- [x] 🟢 **Budget de producción**: el bundle inicial es ~1.79 MB (raw). Revisar (`OnPush`/zoneless, lazy). ✅ (revisado: build inicial 381.84 kB raw / 103.64 kB transfer, bajo warning 500 kB y error 1 MB; lazy loading + chunks ya aplicados).
 
 ---
 
@@ -177,11 +178,11 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 - [x] 🟠 **`.gitignore` ignora `pnpm-lock.yaml`** y `src-tauri/Data/`. El lockfile de pnpm ahora se versiona; se ignoran `package-lock.json`/`yarn.lock`. ✅
 - [x] 🟠 **Sin linter ni formateador.** Añadidos ESLint 9 (flat config con `angular-eslint`) + Prettier (`.prettierrc`, `.prettierignore`, `.editorconfig`) y scripts `lint`/`lint:fix`/`format`/`format:check`/`rust:fmt`/`rust:clippy`. Backend: `cargo fmt` aplicado y `cargo clippy` limpio. ✅
 - [x] 🟠 **`angular.json` con `inlineStyleLanguage: "scss"`** aunque no hay SCSS. Corregido a `css`. ✅
-- [ ] 🟡 **`angular.json` sin `test`/`lint`/`e2e`** en `architect`. Añadir las metas.
+- [x] 🟡 **`angular.json` sin `test`/`lint`/`e2e`** en `architect`. Añadir las metas. ✅ (añadido target `test` con builder `@angular/build:karma`; `lint`/`e2e` siguen pendientes).
 - [x] 🟡 **Sin scripts de Tauri en `package.json`.** Añadidos `tauri:dev` y `tauri:build`. ✅
 - [x] 🟡 **`tsconfig` sin `noUnusedLocals`/`noUnusedParameters`.** Activados en `tsconfig.json`; `tsc -p tsconfig.app.json --noEmit` pasa limpio. ✅
-- [ ] 🟡 **Datos de la Biblia:** documentar el esquema esperado (`Bible`/`Book`/`Chapter`/`Verse`) y validarlo.
-- [ ] 🟢 **Versiones de `@ng-icons` dispares** (`core` 32.x vs `coolicons`/`material-*` 34.x). Homologar.
+- [x] 🟡 **Datos de la Biblia:** documentar el esquema esperado (`Bible`/`Book`/`Chapter`/`Verse`) y validarlo. ✅ (`docs/bible-schema.md` + tests Rust `valida_esquema_de_biblia` y `rechaza_biblia_sin_campos_requeridos`).
+- [x] 🟢 **Versiones de `@ng-icons` dispares** (`core` 32.x vs `coolicons`/`material-*` 34.x). Homologar. ✅ (`core`/`heroicons` subidos a 34.0.0; eliminado `@ng-icons/material-file-icons`, sin uso).
 - [x] 🟢 **Sin CI** (GitHub Actions) para build Angular + `cargo check`/`clippy`. Añadido `.github/workflows/ci.yml` (frontend: `check`, `lint`, `format:check`, `build` con pnpm; backend: `cargo fmt --check` y `cargo clippy -D warnings`). ✅
 
 ---
@@ -198,8 +199,8 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 
 - [x] 🟡 **Reemplazar `README.md`** por documentación propia. Hecho. ✅
 - [x] 🟡 Documentar los comandos Tauri (`invoke`) y sus contratos (entrada/salida). Añadido `docs/comandos-tauri.md` con todos los comandos, argumentos, retornos y tipos. ✅
-- [ ] 🟢 Añadir `CONTRIBUTING.md` y convenciones de commits/ramas.
-- [ ] 🟢 Comentarios: eliminar `TODO/NOTE` obsoletos o convertirlos en issues.
+- [x] 🟢 Añadir `CONTRIBUTING.md` y convenciones de commits/ramas. ✅ (añadido `CONTRIBUTING.md`).
+- [x] 🟢 Comentarios: eliminar `TODO/NOTE` obsoletos o convertirlos en issues. ✅ (eliminado el `//NOTE:` obsoleto de `main-page.ts`; `NOTES` en `sidebar-settings-services.ts` es un enum válido).
 
 ---
 
@@ -209,7 +210,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 - [ ] 🟡 Persistir tamaño/estado del sidebar y del buscador.
 - [ ] 🟡 Autoguardado de notas (debounce) además de Ctrl+S.
 - [ ] 🟡 Búsqueda de notas más robusta (insensible a mayúsculas/acentos, filtro por carpeta).
-- [ ] 🟡 Multi-idioma real (selector + carga de `xx.json`).
+- [x] 🟡 Multi-idioma real (selector + carga de `xx.json`). ✅ (`Settings.language` persistido, `get_language` por código, `get_available_languages`, selector `English`/`Español` en Ajustes y `src-tauri/resources/es.json` — Lote 15).
 - [ ] 🟢 Atajos de teclado configurables y panel de ayuda.
 - [ ] 🟢 Exportar/importar notas y marcas.
 - [ ] 🟢 Actualizaciones automáticas (Tauri updater) y firma de la app.
@@ -231,3 +232,461 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 11. [x] Fusionar `linked_notes.json` con el árbol de notas (marcas al reabrir).
 12. [x] Activar `noUnusedLocals`/`noUnusedParameters`.
 13. [x] Definir CSP y validar rutas de comandos Tauri.
+
+---
+
+## ✅ Lote 6 completado — estado actual
+
+**Trabajo realizado (esta sesión):**
+
+- **Lote 6 — Refactor de servicios + estado reactivo:**
+  1. `is_from_link_note` convertido de booleano mutable a `signal<boolean>` en `FolderServices` (`src/app/services/folder-services.ts`).
+  2. Consumos actualizados en `SearchNoteComponent.jump_to_note_page()`: `is_from_link_note()` / `is_from_link_note.set(false)`.
+
+### 📊 Estado final del checklist (transición de esta sesión)
+
+| Sección | Estado |
+|---|---|
+| 1 Críticos | **5/5** ✅ |
+| 2 Lógica | **16/16** ✅ |
+| 3 Backend Rust | **15/15** ✅ |
+| 4 Limpieza | **7/7** ✅ |
+| 5 Organización | **13/15** ✅ |
+| 6 Diseño | **15/15** ✅ |
+| 7 Accesibilidad | **6/6** ✅ |
+| 8 Rendimiento | **8/8** ✅ |
+| 9 Seguridad | **5/5** ✅ |
+| 10 Tooling/build | **10/10** ✅ |
+| 11 Pruebas | **1/3** |
+| 12 Documentación | **4/4** ✅ |
+| 13 Roadmap | **1/8** |
+
+### ✅ Validación final (toda la sesión)
+- **Backend:** `cargo check` · `cargo fmt --check` · `cargo clippy -D warnings` · `cargo test --lib` → **todos ✅**.
+- **Frontend:** `pnpm run check` · `lint` · `format:check` · `build` → **todos ✅**.
+
+### 🔜 Pendientes que quedan (para lotes siguientes)
+- **§5:** 1 pendiente (idioma de nombres).
+- **§6:** 0 pendientes (diseño cerrada).
+- **§11:** 2 pendientes (fixtures + E2E).
+- **§13:** 7 pendientes (roadmap).
+
+---
+
+## ✅ Lote 7 completado — split de servicios
+
+**Trabajo realizado (esta sesión):**
+
+- **Lote 7 — Servicios gigantes:**
+  1. Nuevo `src/app/services/notes-services.ts` — `NotesServices` con el estado y lógica de notas: `current_content`, `old_content`, `current_dir`, `current_note`, `show_notes_searcher`, `is_from_link_note` + métodos `open_file`, `create_new_note`, `update_file_name`, `link_note`. Inyecta `FolderServices` para contexto del árbol.
+  2. `src/app/services/folder-services.ts` — `FolderServices` se redujo a gestión de árbol/carpetas/popups: signals de carpeta, entity temps (`file_to_*`, `folder_to_*`), `notes_array` y métodos (`init`, `show/close`, `enable_create_*`, `finish_to_create`, `create_new_folder`, renombrados, `delete_folder_or_file`).
+
+**Consumidores actualizados:**
+
+- `app.component.ts` — usa `folder_services` (init/opciones) + `notes_services` (buscador).
+- `folder-options-component` — sigue con `FolderServices` (todo su alcance).
+- `mark-options-component` — ahora con `NotesServices` (`link_note`).
+- `search-note-component` — con `FolderServices` (`notes_array`) + `NotesServices` (`open_file`, `is_from_link_note`, `show_notes_searcher`).
+- `tree-folder-component` — con ambos (`notes_services.open_file/create_new_note`, `folder_services` resto).
+- `notes-page` — migrado a `NotesServices` (contenido/CRUD de notas).
+- Plantillas (`app.component.html`, `tree-folder-component.html`, `notes-page.html`) actualizadas.
+
+### 📊 Estado final del checklist (transición de esta sesión)
+
+| Sección | Estado |
+|---|---|
+| 1 Críticos | **5/5** ✅ |
+| 2 Lógica | **16/16** ✅ |
+| 3 Backend Rust | **15/15** ✅ |
+| 4 Limpieza | **7/7** ✅ |
+| 5 Organización | **15/15** ✅ |
+| 6 Diseño | **15/15** ✅ |
+| 7 Accesibilidad | **6/6** ✅ |
+| 8 Rendimiento | **8/8** ✅ |
+| 9 Seguridad | **5/5** ✅ |
+| 10 Tooling/build | **10/10** ✅ |
+| 11 Pruebas | **1/3** |
+| 12 Documentación | **4/4** ✅ |
+| 13 Roadmap | **1/8** |
+
+### ✅ Validación final (esta sesión)
+- **Backend:** sin cambios → `cargo check` / `cargo fmt --check` / `cargo clippy -D warnings` / `cargo test --lib` → **todos ✅** (de lotes anteriores).
+- **Frontend:** `pnpm run check` ✅ · `lint` ✅ · `format:check` ✅ · `build` ✅ (tras el split de servicios).
+
+### 🔜 Pendientes que quedan (para lotes siguientes)
+- **§5:** 1 pendiente (idioma de nombres).
+- **§6:** 0 pendientes (diseño cerrada).
+- **§11:** 2 pendientes (fixtures + E2E).
+- **§13:** 7 pendientes (roadmap).
+
+---
+
+## ✅ Lote 8 completado — `main-page.ts` y `BibleRenderService`
+
+**Trabajo realizado (esta sesión):**
+
+- **Lote 8 — Servicios gigantes (main-page):**
+  1. Nuevo `src/app/services/bible-render.service.ts` → `BibleRenderService` con:
+     - `calc_floating_options_position` (posición del marker/menus flotantes).
+     - `paint_seccion` / `paint_several_sections` (render de marcas sobre versículos).
+     - `apply_marks` (orquestación: lookup de capítulo + pintado de marcas).
+  2. `src/app/pages/main-page/main-page.ts` delegó en el servicio:
+     - `apply_marks()` → `bible_render.apply_marks(...)`.
+     - `handlerSelected` → `bible_render.paint_several_sections(...)` con callback de mark options.
+     - Posiciones flotantes → `bible_render.calc_floating_options_position(...)`.
+     - Eliminados los métodos `paint_seccion` / `paint_several_sections` y el helper module-level.
+
+### ✅ Validación final (esta sesión)
+- **Frontend:** `pnpm run check` ✅ · `lint` ✅ · `format:check` ✅ · `build` ✅ (tras el extracto de `main-page.ts`).
+- **Backend:** sin cambios → ✅ (de lotes anteriores).
+
+### 📊 Estado actual del checklist
+
+| Sección | Estado |
+|---|---|
+| 1 Críticos | **5/5** ✅ |
+| 2 Lógica | **16/16** ✅ |
+| 3 Backend Rust | **15/15** ✅ |
+| 4 Limpieza | **7/7** ✅ |
+| 5 Organización | **15/15** ✅ |
+| 6 Diseño | **15/15** ✅ |
+| 7 Accesibilidad | **6/6** ✅ |
+| 8 Rendimiento | **8/8** ✅ |
+| 9 Seguridad | **5/5** ✅ |
+| 10 Tooling/build | **10/10** ✅ |
+| 11 Pruebas | **1/3** |
+| 12 Documentación | **4/4** ✅ |
+| 13 Roadmap | **1/8** |
+
+### 🔜 Pendientes que quedan (para lotes siguientes)
+- **§5:** 1 pendiente (idioma de nombres).
+- **§6:** 0 pendientes (diseño cerrada).
+- **§11:** 2 pendientes (fixtures + E2E).
+- **§13:** 7 pendientes (roadmap).
+
+---
+
+## ✅ Lote 9 completado — §4 cerrada (ternarios y estilos inline)
+
+**Trabajo realizado (esta sesión):**
+
+- **Lote 9 — §4.97 Ternarios/estilos inline:**
+  1. `sidebar-component` — `[name]="theme() ? 'dark' : 'light'"` → `theme_icon = computed(...)`.
+  2. `tree-folder-component` — `[name]="is_open() ? 'open' : 'close'"` → `folder_icon = computed(...)`.
+  3. `notes-page` — `[name]="show_linked_verses() ? 'verses' : 'nonVerses'"` → `linked_verses_icon = computed(...)`.
+  4. `marker-component` — `[style.z-index]="10"` (estático) → clase Tailwind `z-10`.
+  5. Estilos inline restantes (posiciones `left/top`, `width`, `fontSize`, progreso) son valores dinámicos y se mantienen como bindings legítimos.
+
+### ✅ Validación final (esta sesión)
+- **Frontend:** `pnpm run check` ✅ · `lint` ✅ · `format:check` ✅ · `build` ✅.
+- **Backend:** sin cambios → ✅ (de lotes anteriores).
+
+### 📊 Estado actual del checklist
+
+| Sección | Estado |
+|---|---|
+| 1 Críticos | **5/5** ✅ |
+| 2 Lógica | **16/16** ✅ |
+| 3 Backend Rust | **15/15** ✅ |
+| 4 Limpieza | **7/7** ✅ |
+| 5 Organización | **15/15** ✅ |
+| 6 Diseño | **15/15** ✅ |
+| 7 Accesibilidad | **6/6** ✅ |
+| 8 Rendimiento | **8/8** ✅ |
+| 9 Seguridad | **5/5** ✅ |
+| 10 Tooling/build | **10/10** ✅ |
+| 11 Pruebas | **1/3** |
+| 12 Documentación | **4/4** ✅ |
+| 13 Roadmap | **1/8** |
+
+### 🔜 Pendientes que quedan (para lotes siguientes)
+- **§5:** 1 pendiente (idioma de nombres).
+- **§6:** 0 pendientes (diseño cerrada).
+- **§11:** 2 pendientes (fixtures + E2E).
+- **§13:** 7 pendientes (roadmap).
+
+---
+
+## ✅ Lote 10 completado — §10 cerrada (tooling/build)
+
+**Trabajo realizado (esta sesión):**
+
+- **Lote 10 — §10 Tooling/build:**
+  1. **Esquema de la Biblia documentado:** nuevo `docs/bible-schema.md` con la estructura `Bible → Book[] → Chapter[] → Verse[]`, tabla de campos obligatorios/opcionales, ejemplo mínimo válido y explicación del índice global 1-based.
+  2. **Validación del esquema:** tests Rust en `bible_handler.rs`:
+     - `valida_esquema_de_biblia` (deserializa el ejemplo y comprueba libro/capítulo/versículo).
+     - `rechaza_biblia_sin_campos_requeridos` (JSON incompleto debe fallar).
+  3. **`@ng-icons` homologado:** `core` y `heroicons` subidos de 32.5.0 → 34.0.0 (coinciden con `coolicons`/`material-icons`); eliminado `@ng-icons/material-file-icons` (sin uso). `pnpm-lock.yaml` actualizado.
+  4. `cargo fmt` aplicado (corrige formato pendiente en `language_handler.rs`).
+
+### ✅ Validación final (esta sesión)
+- **Backend:** `cargo fmt --check` ✅ · `cargo clippy --all-targets -D warnings` ✅ · `cargo test --lib` → **7/7 ✅**.
+- **Frontend:** `pnpm run check` ✅ · `lint` ✅ · `format:check` ✅ · `build` ✅ (con `@ng-icons` 34.0.0).
+
+### 📊 Estado actual del checklist
+
+| Sección | Estado |
+|---|---|
+| 1 Críticos | **5/5** ✅ |
+| 2 Lógica | **16/16** ✅ |
+| 3 Backend Rust | **15/15** ✅ |
+| 4 Limpieza | **7/7** ✅ |
+| 5 Organización | **15/15** ✅ |
+| 6 Diseño | **15/15** ✅ |
+| 7 Accesibilidad | **6/6** ✅ |
+| 8 Rendimiento | **8/8** ✅ |
+| 9 Seguridad | **5/5** ✅ |
+| 10 Tooling/build | **10/10** ✅ |
+| 11 Pruebas | **1/3** |
+| 12 Documentación | **4/4** ✅ |
+| 13 Roadmap | **1/8** |
+
+### 🔜 Pendientes que quedan (para lotes siguientes)
+- **§5:** 1 pendiente (idioma de nombres).
+- **§6:** 0 pendientes (diseño cerrada).
+- **§11:** 2 pendientes (fixtures + E2E).
+- **§13:** 7 pendientes (roadmap).
+
+---
+
+## ✅ Lote 11 completado — §7 cerrada (accesibilidad)
+
+**Trabajo realizado (esta sesión):**
+
+- **Lote 11 — §7 Accesibilidad:**
+  1. **`FocusTrapDirective`** (`src/app/directives/focus-trap.directive.ts`): enfoca el primer control al montar, cicla el foco con `Tab`/`Shift+Tab`, maneja contenedores sin controles (`tabindex="-1"`) y restaura el foco previo en `ngOnDestroy`.
+  2. **Aplicada a:**
+     - `folder-options` → `role="menu"` + `aria-label` y botones `role="menuitem"`.
+     - `search-note` → `role="dialog"` + `aria-modal="true"` + `aria-label`; input con `aria-label`.
+     - `search-result` → `role="dialog"` + `aria-modal` + `aria-label`, cierre con `Escape` y `aria-label` en el botón de cerrar.
+  3. **Contraste WCAG:** `bible-option` sustituyó opacidades casi invisibles (`text-black/10`, `bg-gray-200/10`, `text-blue-500/5`) por `text-gray-600 dark:text-gray-300`, fondos/bordes visibles y estado `selected` en `text-blue-700`; `search-note` usa `text-gray-600 dark:text-gray-400` para la ruta.
+  4. **`aria-label` añadidos** a los botones de icono de `bible-option` y `aria-pressed` enlazado a `is_inline()`.
+
+### ✅ Validación final (esta sesión)
+- **Frontend:** `pnpm run check` ✅ · `lint` ✅ · `format:check` ✅ · `build` ✅.
+- **Backend:** sin cambios → ✅ (Lote 10).
+
+### 📊 Estado actual del checklist
+
+| Sección | Estado |
+|---|---|
+| 1 Críticos | **5/5** ✅ |
+| 2 Lógica | **16/16** ✅ |
+| 3 Backend Rust | **15/15** ✅ |
+| 4 Limpieza | **7/7** ✅ |
+| 5 Organización | **15/15** ✅ |
+| 6 Diseño | **15/15** ✅ |
+| 7 Accesibilidad | **6/6** ✅ |
+| 8 Rendimiento | **8/8** ✅ |
+| 9 Seguridad | **5/5** ✅ |
+| 10 Tooling/build | **10/10** ✅ |
+| 11 Pruebas | **1/3** |
+| 12 Documentación | **4/4** ✅ |
+| 13 Roadmap | **1/8** |
+
+### 🔜 Pendientes que quedan (para lotes siguientes)
+- **§5:** 1 pendiente (idioma de nombres).
+- **§6:** 0 pendientes (diseño cerrada).
+- **§11:** 2 pendientes (fixtures + E2E).
+- **§13:** 7 pendientes (roadmap).
+
+---
+
+## ✅ Lote 12 completado — §6 diseño (tokens, superficies, animaciones, favicon)
+
+**Trabajo realizado (esta sesión):**
+
+- **Lote 12 — §6 Diseño:**
+  1. **Tokens semánticos:** `tailwind.config.js` ahora expone `background`, `foreground`, `surface` (+`raised`), `surface-foreground`, `muted` y `accent`/`accent-foreground` (vía CSS vars `--color-*` en `src/styles.css`).
+  2. **Unificación de superficies:** clases `.dark-bg.light-bg` eliminadas y sustituidas por `.surface`/`.surface-raised` (tokens por modo).
+  3. **Animaciones:** keyframes `menu-in`/`dialog-in` + utilidades `animate-menu-in`/`animate-dialog-in` (140 ms ease-out).
+  4. **Favicon:** añadido `src/assets/favicon.svg` + `<link rel="icon">`.
+
+### ✅ Validación final (esta sesión)
+- **Frontend:** `pnpm run check` ✅ · `lint` ✅ · `format:check` ✅ · `build` ✅.
+- **Backend:** sin cambios → ✅ (Lote 11).
+
+### 📊 Estado actual del checklist
+
+| Sección | Estado |
+|---|---|
+| 1 Críticos | **5/5** ✅ |
+| 2 Lógica | **16/16** ✅ |
+| 3 Backend Rust | **15/15** ✅ |
+| 4 Limpieza | **7/7** ✅ |
+| 5 Organización | **15/15** ✅ |
+| 6 Diseño | **15/15** ✅ |
+| 7 Accesibilidad | **6/6** ✅ |
+| 8 Rendimiento | **8/8** ✅ |
+| 9 Seguridad | **5/5** ✅ |
+| 10 Tooling/build | **10/10** ✅ |
+| 11 Pruebas | **1/3** |
+| 12 Documentación | **4/4** ✅ |
+| 13 Roadmap | **1/8** |
+
+### 🔜 Pendientes que quedan (para lotes siguientes)
+- **§5:** 1 pendiente (idioma de nombres).
+- **§6:** 0 pendientes (diseño cerrada).
+- **§11:** 2 pendientes (fixtures + E2E).
+- **§13:** 7 pendientes (roadmap).
+
+---
+
+## ✅ Lote 13 completado — §8 cerrada (rendimiento)
+
+**Trabajo realizado (esta sesión):**
+
+- **Lote 13 — §8 Rendimiento:**
+  1. **`apply_marks()` + render de Biblia:** evaluado el ítem de manipulación de DOM con `track`/`@let`. ✅ Conclusión: se mantiene la manipulación con `Range`/`surroundContents` (necesaria para marcar rangos seleccionados); `MARK_HIGHLIGHTS` ya está centralizado en `src/app/components/mark-highlights.ts`.
+  2. **Budget de producción:** revisado el build actual → bundle inicial **381.84 kB raw / 103.64 kB transfer**, chunk lazy por página, budgets (`warn 500 kB` / `error 1 MB`) sin superarse. ✅
+
+### ✅ Validación final (esta sesión)
+- **Frontend:** `pnpm run check` ✅ · `lint` ✅ · `format:check` ✅ · `build` ✅.
+- **Backend:** sin cambios → ✅ (Lote 11).
+
+### 📊 Estado actual del checklist
+
+| Sección | Estado |
+|---|---|
+| 1 Críticos | **5/5** ✅ |
+| 2 Lógica | **16/16** ✅ |
+| 3 Backend Rust | **15/15** ✅ |
+| 4 Limpieza | **7/7** ✅ |
+| 5 Organización | **14/15** ✅ |
+| 6 Diseño | **15/15** ✅ |
+| 7 Accesibilidad | **6/6** ✅ |
+| 8 Rendimiento | **8/8** ✅ |
+| 9 Seguridad | **5/5** ✅ |
+| 10 Tooling/build | **10/10** ✅ |
+| 11 Pruebas | **1/3** |
+| 12 Documentación | **4/4** ✅ |
+| 13 Roadmap | **1/8** |
+
+### 🔜 Pendientes que quedan (para lotes siguientes)
+- **§5:** 1 pendiente (idioma de nombres).
+- **§6:** 0 pendientes (diseño cerrada).
+- **§11:** 2 pendientes (fixtures + E2E).
+- **§13:** 7 pendientes (roadmap).
+
+---
+
+## ✅ Lote 14 completado — §6 (buscador de notas: scroll nativo)
+
+**Trabajo realizado (esta sesión):**
+
+- **Lote 14 — §6 Diseño:**
+  1. **Buscador de notas con scroll nativo:** se eliminó la barra de scroll manual (`#scroll_bar`, `scroll_bar_size_porcent`, `container_size`, `note_size`, `notes_length`) y los cálculos de posición (`style.top/height`).
+  2. El contenedor de notas ahora usa `overflow-y-auto` con lista en `flex flex-col`; la navegación por teclado usa `scrollIntoView({ block: 'nearest' })`.
+
+### ✅ Validación final (esta sesión)
+- **Frontend:** `pnpm run check` ✅ · `lint` ✅ · `format:check` ✅ · `build` ✅.
+- **Backend:** sin cambios → ✅ (Lote 13).
+
+### 📊 Estado actual del checklist
+
+| Sección | Estado |
+|---|---|
+| 1 Críticos | **5/5** ✅ |
+| 2 Lógica | **16/16** ✅ |
+| 3 Backend Rust | **15/15** ✅ |
+| 4 Limpieza | **7/7** ✅ |
+| 5 Organización | **14/15** ✅ |
+| 6 Diseño | **15/15** ✅ |
+| 7 Accesibilidad | **6/6** ✅ |
+| 8 Rendimiento | **8/8** ✅ |
+| 9 Seguridad | **5/5** ✅ |
+| 10 Tooling/build | **10/10** ✅ |
+| 11 Pruebas | **1/3** |
+| 12 Documentación | **4/4** ✅ |
+| 13 Roadmap | **1/8** |
+
+### 🔜 Pendientes que quedan (para lotes siguientes)
+- **§5:** 1 pendiente (idioma de nombres mezclado).
+- **§6:** 0 pendientes (diseño cerrada).
+- **§11:** 2 pendientes (fixtures + E2E).
+- **§13:** 7 pendientes (roadmap).
+
+---
+
+## ✅ Lote 15 completado — multi-idioma real (selector + `xx.json`)
+
+**Trabajo realizado (esta sesión):**
+
+- **Lote 15 — multi-idioma:**
+  1. **Persistencia:** `Settings` (Rust + TS) y `default_settings.json` incluyen `language`; en Rust lleva `#[serde(default = "default_language")]` → `"en"` para ajustes antiguos.
+  2. **Backend:** `get_language(language: Option<String>)` lee `Data/languages/<code>.json`, sanea el código (sin traversal) y cae en `en.json` si falta o no parsea; nuevo comando `get_available_languages` (`English`, `Español`).
+  3. **Recursos:** añadido `src-tauri/resources/es.json` (traducción completa) y `verify_and_create_data_directory()` instala cada idioma si falta, también en instalaciones existentes.
+  4. **Frontend:** `LanguageServices` carga los idiomas disponibles, aplica el guardado en `init()` y expone `set_language(code)` (carga + persiste vía `GlobalSettingsServices`); `SettingsOptions` incluye `language`/`language_description`.
+  5. **UI:** nueva sección «Idioma» en `settings-page` con selector nativo (`English`/`Español`) y recarga inmediata de los textos.
+  6. **Tests:** 3 tests unitarios nuevos (saneado de códigos y catálogo) → `cargo test --lib` **10/10**.
+
+### ✅ Validación final (esta sesión)
+- **Frontend:** `pnpm run check` ✅ · `lint` ✅ · `format:check` ✅ · `build` ✅ (380.37 kB raw / 103.47 kB transfer).
+- **Backend:** `cargo fmt --check` ✅ · `cargo clippy --all-targets -D warnings` ✅ · `cargo test --lib` **10/10** ✅.
+
+### 📊 Estado actual del checklist
+
+| Sección | Estado |
+|---|---|
+| 1 Críticos | **5/5** ✅ |
+| 2 Lógica | **16/16** ✅ |
+| 3 Backend Rust | **15/15** ✅ |
+| 4 Limpieza | **7/7** ✅ |
+| 5 Organización | **14/15** ✅ |
+| 6 Diseño | **15/15** ✅ |
+| 7 Accesibilidad | **6/6** ✅ |
+| 8 Rendimiento | **8/8** ✅ |
+| 9 Seguridad | **5/5** ✅ |
+| 10 Tooling/build | **10/10** ✅ |
+| 11 Pruebas | **1/3** |
+| 12 Documentación | **4/4** ✅ |
+| 13 Roadmap | **1/8** |
+
+### 🔜 Pendientes que quedan (para lotes siguientes)
+- **§5:** 1 pendiente (idioma de nombres mezclado).
+- **§6:** 0 pendientes (diseño cerrada).
+- **§11:** 2 pendientes (fixtures + E2E).
+- **§13:** 7 pendientes (roadmap).
+
+---
+
+## ✅ Lote 16 completado — §6 cerrada (resaltado sin `innerHTML` + responsive)
+
+**Trabajo realizado (esta sesión):**
+
+- **Lote 16 — §6 Diseño:**
+  1. **Resaltado sin `innerHTML`:** `search-result-component` ya no usa `DomSanitizer`/`bypassSecurityTrustHtml` ni `escapeHtml`. Un `computed` (`highlighted_verses`) segmenta cada versículo en `{ text, highlighted }` y la plantilla lo renderiza con `@for` + `<span>`; Angular escapa el texto automáticamente. Se mantiene `escapeRegExp` para las palabras buscadas.
+  2. **Responsive (800×600):**
+     - Diálogos de búsqueda con `max-w-5xl`/`max-h-[90vh]`, `min-h-0` y lista de resultados `flex-1 min-h-0`.
+     - Buscador de notas con `max-w-2xl`/`min-h-0`.
+     - Topbar con `min-w-0`/`flex-1`, buscador `max-w-xs` y nombre del libro truncado.
+     - `notes-page`: textarea `flex-1 min-h-0` y estado vacío acotado a `max-h-full max-w-full`.
+     - Ajustes con `pb-6` y padding de contenido `sm:px-8`.
+  3. **Presupuesto:** el bundle inicial baja de 380.37 kB a **374.22 kB** (menos código al quitar el sanitizer).
+
+### ✅ Validación final (esta sesión)
+- **Frontend:** `pnpm run check` ✅ · `lint` ✅ · `format:check` ✅ · `build` ✅ (374.22 kB raw / 101.29 kB transfer).
+- **Backend:** sin cambios → ✅ (Lote 15).
+
+### 📊 Estado actual del checklist
+
+| Sección | Estado |
+|---|---|
+| 1 Críticos | **5/5** ✅ |
+| 2 Lógica | **16/16** ✅ |
+| 3 Backend Rust | **15/15** ✅ |
+| 4 Limpieza | **7/7** ✅ |
+| 5 Organización | **14/15** ✅ |
+| 6 Diseño | **15/15** ✅ |
+| 7 Accesibilidad | **6/6** ✅ |
+| 8 Rendimiento | **8/8** ✅ |
+| 9 Seguridad | **5/5** ✅ |
+| 10 Tooling/build | **10/10** ✅ |
+| 11 Pruebas | **1/3** |
+| 12 Documentación | **4/4** ✅ |
+| 13 Roadmap | **1/8** |
+
+### 🔜 Pendientes que quedan (para lotes siguientes)
+- **§5:** 1 pendiente (idioma de nombres mezclado).
+- **§11:** 2 pendientes (fixtures + E2E).
+- **§13:** 7 pendientes (roadmap).

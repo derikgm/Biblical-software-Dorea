@@ -7,21 +7,14 @@ import {
   signal,
   ViewChild,
 } from '@angular/core';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { heroBars3, heroBars3CenterLeft, heroEquals, heroPause } from '@ng-icons/heroicons/outline';
+import { NgIcon } from '@ng-icons/core';
 import { FontSettingsServices } from '../../services/font-settings-services';
+import { provideBibleControlIcons } from '../bible-icons';
 
 @Component({
   selector: 'app-bible-option',
   imports: [NgIcon],
-  providers: [
-    provideIcons({
-      row: heroBars3,
-      lineal: heroBars3CenterLeft,
-      right: heroEquals,
-      top: heroPause,
-    }),
-  ],
+  providers: [provideBibleControlIcons()],
   template: `
     <div #container class="container">
       <div class="option-group">
@@ -29,6 +22,8 @@ import { FontSettingsServices } from '../../services/font-settings-services';
           type="button"
           class="option cursor-pointer"
           #lineal_anchor
+          aria-label="Vista lineal"
+          [attr.aria-pressed]="font_settings_services.is_inline()"
           (click)="change_bible_form(true)"
         >
           <ng-icon name="lineal" />
@@ -37,6 +32,8 @@ import { FontSettingsServices } from '../../services/font-settings-services';
           type="button"
           class="option cursor-pointer"
           #row_anchor
+          aria-label="Vista en fila"
+          [attr.aria-pressed]="!font_settings_services.is_inline()"
           (click)="change_bible_form(false)"
         >
           <ng-icon name="row" />
@@ -44,7 +41,12 @@ import { FontSettingsServices } from '../../services/font-settings-services';
       </div>
 
       <div class="option-group">
-        <button type="button" class="option cursor-pointer" (click)="change_option_bar_position()">
+        <button
+          type="button"
+          class="option cursor-pointer"
+          aria-label="Cambiar posición de la barra de opciones"
+          (click)="change_option_bar_position()"
+        >
           <ng-icon [name]="option_bar_in_top() ? 'top' : 'right'" />
         </button>
       </div>
@@ -84,8 +86,9 @@ import { FontSettingsServices } from '../../services/font-settings-services';
       }
 
       .option-group {
-        @apply px-1 py-0.5 rounded space-x-1 border 
-          bg-gray-200/10 border-gray-700/10 text-black/10;
+        @apply px-1 py-0.5 rounded space-x-1 border
+          bg-gray-200/60 border-gray-400 text-gray-600
+          dark:bg-gray-700/60 dark:border-gray-500 dark:text-gray-300;
       }
 
       .option {
@@ -93,7 +96,8 @@ import { FontSettingsServices } from '../../services/font-settings-services';
       }
 
       .selected {
-        @apply text-blue-500/5 bg-white/5 cursor-default;
+        @apply text-blue-700 bg-white cursor-default
+          dark:bg-gray-200 dark:text-blue-700;
       }
     </style>
   `,

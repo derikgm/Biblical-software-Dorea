@@ -11,6 +11,7 @@ export class GlobalSettingsServices {
     current_book: 1,
     current_chapter: 2,
     current_bible: '',
+    language: 'en',
   };
 
   is_loading = signal(false);
@@ -27,7 +28,11 @@ export class GlobalSettingsServices {
   }
 
   async save_settings() {
-    invoke('save_settings', { settings: this.settings });
+    try {
+      await invoke('save_settings', { settings: this.settings });
+    } catch (e) {
+      console.error(e);
+    }
   }
 
   save_font_size(n: number) {
@@ -48,4 +53,5 @@ export interface Settings {
   current_book: number;
   current_chapter: number;
   current_bible: string;
+  language: string;
 }

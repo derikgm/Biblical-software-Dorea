@@ -8,7 +8,7 @@ import { Note } from '../interfaces/tree-folder-interfaces';
   providedIn: 'root',
 })
 export class MarkerServices {
-  marks: Map<number, Mark[]> = new Map();
+  marks = signal<Map<number, Mark[]>>(new Map());
   bible_services = inject(BibleServices);
 
   current_mark_selected = signal<Mark | null>(null);
@@ -20,14 +20,16 @@ export class MarkerServices {
     await invoke('get_marks', { bible })
       .then((v) => {
         const marks = v as unknown as Mark[];
-        this.marks = new Map();
+        const new_marks = new Map<number, Mark[]>();
 
         marks.forEach((m) => {
-          const existing = this.marks.get(m.book);
+          const existing = new_marks.get(m.book);
 
           if (existing) existing.push(m);
-          else this.marks.set(m.book, [m]);
+          else new_marks.set(m.book, [m]);
         });
+
+        this.marks.set(new_marks);
       })
       .catch((e) => {
         console.error(e);
@@ -51,7 +53,8 @@ export class MarkerServices {
       end_verse,
     };
 
-    const mark_key = this.marks.get(mark.book);
+    const marks = this.marks();
+    const mark_key = marks.get(mark.book);
 
     if (
       mark_key?.some(
@@ -69,10 +72,11 @@ export class MarkerServices {
 
     invoke('save_mark', { mark, bible: this.bible_services.bible()?.abbreviation })
       .then(() => {
-        const existing = this.marks.get(mark.book);
+        const new_marks = new Map(marks);
+        const existing = new_marks.get(mark.book);
 
-        if (existing) existing.push(mark);
-        else this.marks.set(mark.book, [mark]);
+        new_marks.set(mark.book, existing ? [...existing, mark] : [mark]);
+        this.marks.set(new_marks);
       })
       .catch((e) => {
         console.error(e);
@@ -80,7 +84,7 @@ export class MarkerServices {
   }
 
   set_current_mark(book: number, index: number) {
-    const mark = this.marks.get(book)?.at(index);
+    const mark = this.marks().get(book)?.at(index);
     if (mark) this.current_mark_selected.set(mark);
   }
 

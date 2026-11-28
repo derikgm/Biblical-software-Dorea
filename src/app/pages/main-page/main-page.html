@@ -1,7 +1,8 @@
 <div class="flex flex-row" (mouseup)="onMouseUp($event)">
   <div
     #marker_component
-    class="w-44 h-12 absolute hidden"
+    class="w-44 h-12 absolute"
+    [class.hidden]="!is_marker_open()"
     [style.top.px]="y_marker_position()"
     [style.left.px]="x_marker_position()"
   >
@@ -10,7 +11,8 @@
 
   <div
     #mark_options_component
-    class="absolute bottom-0 right-0 dark-bg light-bg w-24 h-10 rounded text-2xl dark:border-gray-500 border-2 hidden z-30"
+    class="absolute bottom-0 right-0 surface w-24 h-10 rounded text-2xl dark:border-gray-500 border-2 z-30"
+    [class.hidden]="!is_mark_options_open()"
     [style.top.px]="y_mark_options_position()"
     [style.left.px]="x_mark_options_position()"
   >
@@ -45,6 +47,7 @@
         <p
           [id]="`${this.bible_services.current_book()?.nr}-${chapter.chapter}-${verse.verse}`"
           #versiculo
+          class="font-reading"
           [style.fontSize.px]="fontSettingsServices.font_size()"
           [class.inline]="fontSettingsServices.is_inline()"
         >

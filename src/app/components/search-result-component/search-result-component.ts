@@ -2,6 +2,8 @@ import {
   AfterViewInit,
   Component,
   ElementRef,
+  HostListener,
+  computed,
   inject,
   QueryList,
   ViewChild,
@@ -9,7 +11,6 @@ import {
 } from '@angular/core';
 import { BibleServices } from '../../services/bible-services';
 import { LanguageServices } from '../../services/language-services';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   heroArrowTopRightOnSquare,
@@ -22,10 +23,11 @@ import { coolDoubleQuotesR, coolSingleQuotesR } from '@ng-icons/coolicons';
 import { IndexedVerse } from '../../interfaces/bible-interface';
 import { RouterLink } from '@angular/router';
 import { SidebarSettingsServices } from '../../services/sidebar-settings-services';
+import { FocusTrapDirective } from '../../directives/focus-trap.directive';
 
 @Component({
   selector: 'app-search-result',
-  imports: [NgIcon, RouterLink],
+  imports: [NgIcon, RouterLink, FocusTrapDirective],
   providers: [
     provideIcons({
       copy: heroClipboard,
@@ -42,8 +44,14 @@ import { SidebarSettingsServices } from '../../services/sidebar-settings-service
       class="w-full h-full sticky bg-black/15 top-0 left-0 z-50 flex justify-center 
   items-center dark:text-white"
     >
-      <div class="w-5/6 h-5/6 bg-white rounded border shadow flex flex-col">
-        <div class="dark-bg light-bg w-full border-b rounded-t flex">
+      <div
+        appFocusTrap
+        role="dialog"
+        aria-modal="true"
+        aria-label="Resultados de búsqueda"
+        class="animate-dialog-in surface-raised w-5/6 max-w-5xl h-5/6 max-h-[90vh] rounded border shadow flex flex-col min-h-0"
+      >
+        <div class="surface w-full border-b rounded-t flex">
           <div class="w-full px-2">
             @for (word of bible_services.string_to_search(); track $index) {
               "{{ word }}"
@@ -53,6 +61,7 @@ import { SidebarSettingsServices } from '../../services/sidebar-settings-service
           <button
             type="button"
             (click)="close_search_results()"
+            aria-label="Cerrar resultados"
             class="w-6 flex rounded-r-sm items-center justify-center cursor-pointer
         hover:bg-red-500 hover:text-white"
           >
@@ -104,14 +113,14 @@ import { SidebarSettingsServices } from '../../services/sidebar-settings-service
         </div>
 
         <!-- Verses -->
-        <div class="w-full h-full px-2 dark:bg-gray-800 overflow-auto select-none">
-          @for (verse of bible_services.verses_searched(); track $index) {
+        <div class="w-full flex-1 min-h-0 px-2 dark:bg-gray-800 overflow-auto select-none">
+          @for (item of highlighted_verses(); track $index) {
             <div class="border-b-2 mb-1 flex flex-col py-0.5">
               <div class="flex flex-row">
                 <input type="checkbox" class="cursor-pointer" (click)="select($index)" #check_box />
 
                 <p class="font-bold w-full pl-2">
-                  <span>{{ verse.verse_string }} </span>
+                  <span>{{ item.verse.verse_string }} </span>
                 </p>
 
                 <div class="flex items-center space-x-1">
@@ -135,7 +144,7 @@ import { SidebarSettingsServices } from '../../services/sidebar-settings-service
 
                   <a
                     [routerLink]="['/']"
-                    (click)="move_to(verse)"
+                    (click)="move_to(item.verse)"
                     class="border-2 flex p-0.5 rounded hover:bg-blue-50 hover:text-blue-500 
                 dark:border-gray-400 dark:hover:bg-gray-300 dark:hover:text-blue-600 cursor-pointer"
                   >
@@ -144,23 +153,25 @@ import { SidebarSettingsServices } from '../../services/sidebar-settings-service
                 </div>
               </div>
 
-              <p
-                [innerHTML]="
-                  getTextoResaltado(
-                    bible_services
-                      .bible()
-                      ?.books?.at(verse.book_number - 1)
-                      ?.chapters?.at(verse.chapter_number - 1)
-                      ?.verses?.at(verse.verse_number - 1)?.text
-                  )
-                "
-              ></p>
+              <p>
+                @for (segment of item.segments; track $index) {
+                  @if (segment.highlighted) {
+                    <span
+                      class="text-blue-500 border-b border-b-blue-500 dark:text-blue-300 dark:border-b-blue-300"
+                      >{{ segment.text }}</span
+                    >
+                  } @else {
+                    {{ segment.text }}
+                  }
+                }
+              </p>
             </div>
           }
         </div>
 
-        <div class="w-full flex flex-row-reverse light-bg dark-bg border-t rounded-b py-0.5">
+        <div class="w-full flex flex-row-reverse surface border-t rounded-b py-0.5">
           <button
+            type="button"
             class="bg-blue-500 text-white px-2 rounded dark:bg-blue-800"
             (click)="close_search_results()"
           >
@@ -193,9 +204,24 @@ export class SearchResultComponent implements AfterViewInit {
   bible_services = inject(BibleServices);
   lang = inject(LanguageServices);
   sidebar_settings_services = inject(SidebarSettingsServices);
-  sanitizer = inject(DomSanitizer);
 
   verses_index_selected: number[] = [];
+
+  /** Versículos ya segmentados para resaltar las coincidencias sin `innerHTML`. */
+  highlighted_verses = computed<HighlightedVerse[]>(() => {
+    const bible = this.bible_services.bible();
+    const search_words = this.bible_services.string_to_search();
+
+    return this.bible_services.verses_searched().map((verse) => {
+      const text =
+        bible?.books
+          ?.at(verse.book_number - 1)
+          ?.chapters?.at(verse.chapter_number - 1)
+          ?.verses?.at(verse.verse_number - 1)?.text ?? '';
+
+      return { verse, segments: build_highlight_segments(text, search_words) };
+    });
+  });
 
   ngAfterViewInit(): void {
     this.copy_selected.nativeElement.classList.add('disabled');
@@ -294,26 +320,13 @@ export class SearchResultComponent implements AfterViewInit {
     return this.bible_services.verses_searched()[n].verse_string;
   }
 
-  getTextoResaltado(texto: string | undefined): SafeHtml {
-    if (!texto) return '';
-
-    const to_reg = this.bible_services
-      .string_to_search()
-      .map((w) => escapeRegExp(w))
-      .join('|');
-
-    const reg_exp = new RegExp(`\\b(${to_reg})\\b`, 'gi');
-
-    const html = escapeHtml(texto).replace(
-      reg_exp,
-      '<span class="text-blue-500 border-b border-b-blue-500 dark:text-blue-300 dark:border-b-blue-300">$1</span>',
-    );
-
-    return this.sanitizer.bypassSecurityTrustHtml(html);
-  }
-
   close_search_results() {
     this.bible_services.open_search_result.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  close_on_escape() {
+    this.close_search_results();
   }
 
   move_to(verse: IndexedVerse) {
@@ -330,15 +343,50 @@ export class SearchResultComponent implements AfterViewInit {
   }
 }
 
-/** Escapa caracteres especiales de una cadena para insertarla como HTML seguro. */
-function escapeHtml(texto: string): string {
-  return texto.replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
-  );
-}
-
 /** Escapa metacaracteres de RegExp para usarlos como literal en un patrón. */
 function escapeRegExp(texto: string): string {
   return texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+interface HighlightSegment {
+  text: string;
+  highlighted: boolean;
+}
+
+interface HighlightedVerse {
+  verse: IndexedVerse;
+  segments: HighlightSegment[];
+}
+
+/**
+ * Divide un texto en segmentos normales y resaltados según las palabras
+ * buscadas. El resultado se renderiza con `@for`, sin `innerHTML`.
+ */
+function build_highlight_segments(text: string, words: string[]): HighlightSegment[] {
+  const clean_words = words.filter((word) => word.length > 0);
+
+  if (!text || clean_words.length === 0) {
+    return [{ text, highlighted: false }];
+  }
+
+  const pattern = new RegExp(`\\b(${clean_words.map(escapeRegExp).join('|')})\\b`, 'gi');
+  const segments: HighlightSegment[] = [];
+  let last_index = 0;
+
+  for (const match of text.matchAll(pattern)) {
+    const index = match.index ?? 0;
+
+    if (index > last_index) {
+      segments.push({ text: text.slice(last_index, index), highlighted: false });
+    }
+
+    segments.push({ text: match[0], highlighted: true });
+    last_index = index + match[0].length;
+  }
+
+  if (last_index < text.length) {
+    segments.push({ text: text.slice(last_index), highlighted: false });
+  }
+
+  return segments;
 }

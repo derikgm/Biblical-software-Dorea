@@ -15,6 +15,36 @@
   }
 }
 
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@layer utilities {
+  .animate-menu-in {
+    animation: menu-in 140ms ease-out both;
+  }
+
+  .animate-dialog-in {
+    animation: dialog-in 140ms ease-out both;
+  }
+}
+
 @layer components {
   /* Resetea el estilo nativo de <button> para usarlo como elemento clicable sin cambiar el diseño. */
   .reset-button {
@@ -27,14 +57,37 @@
     text-align: inherit;
     cursor: pointer;
   }
+
+  /* Superficies semánticas unificadas (tokens) por modo. */
+  .surface {
+    @apply bg-surface text-surface-foreground;
+  }
+
+  .surface-raised {
+    @apply bg-surface-raised text-surface-foreground;
+  }
 }
 
-.dark-bg {
-  @apply dark:text-white dark:bg-gray-950;
+:root {
+  --color-background: 243 244 246;
+  --color-foreground: 17 24 39;
+  --color-surface: 255 255 255;
+  --color-surface-raised: 248 250 252;
+  --color-surface-foreground: 17 24 39;
+  --color-muted: 243 244 246;
+  --color-accent: 37 99 235;
+  --color-accent-foreground: 255 255 255;
 }
 
-.light-bg {
-  @apply text-black bg-gray-100;
+.dark {
+  --color-background: 3 7 18;
+  --color-foreground: 243 244 246;
+  --color-surface: 17 24 39;
+  --color-surface-raised: 31 41 55;
+  --color-surface-foreground: 243 244 246;
+  --color-muted: 17 24 39;
+  --color-accent: 59 130 246;
+  --color-accent-foreground: 255 255 255;
 }
 
 ng-icon {

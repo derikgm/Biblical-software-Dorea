@@ -5,26 +5,41 @@ use std::fs::{self};
 use std::path::Path;
 use std::sync::Mutex;
 
-use crate::bible::marker_handler::Mark;
-use crate::helpers::directory_handler::get_bible_path;
-use crate::helpers::directory_handler::get_settings_path;
-use crate::notes::notes_handler::Note;
+use crate::helpers::concurrency::lock;
+use crate::helpers::directory_handler::{get_available_bibles_path, get_bible_path};
 
 #[tauri::command]
-pub fn get_all_bible(bible: String, state: tauri::State<IndexedBible>) -> Result<Bible, String> {
+pub fn get_all_bible(bible: String, state: tauri::State<BibleState>) -> Result<Bible, String> {
+    // Si la biblia ya está en caché, se devuelve sin releer del disco ni reindexar.
+    {
+        let cache = lock(&state.cache);
+
+        if let Some(cached) = cache.as_ref() {
+            if cached.abbreviation == bible {
+                return Ok(cached.bible.clone());
+            }
+        }
+    }
+
     let bible_str = fs::read_to_string(format!("{}/{}.json", get_bible_path(), bible))
         .map_err(|e| format!("Error al leer la biblia: {e}"))?;
 
-    let bible: Bible =
+    let bible_data: Bible =
         serde_json::from_str(&bible_str).map_err(|e| format!("Error de parseo de datos: {e}"))?;
 
     // Indexar la biblia (esto carga o crea el índice)
-    index_the_bible(&bible, &state)?;
+    index_the_bible(&bible_data, &state)?;
 
-    Ok(bible)
+    let mut cache = lock(&state.cache);
+    *cache = Some(CachedBible {
+        abbreviation: bible,
+        bible: bible_data.clone(),
+    });
+
+    Ok(bible_data)
 }
 
-fn index_the_bible(bible: &Bible, state: &tauri::State<IndexedBible>) -> Result<(), String> {
+fn index_the_bible(bible: &Bible, state: &tauri::State<BibleState>) -> Result<(), String> {
     let path = format!("{}/indexed/{}.json", get_bible_path(), bible.abbreviation);
 
     // Verificar si el archivo indexado ya existe
@@ -36,8 +51,8 @@ fn index_the_bible(bible: &Bible, state: &tauri::State<IndexedBible>) -> Result<
         let indexed_data: SerialisableIndexedBible = serde_json::from_str(&indexed_str)
             .map_err(|e| format!("Error al parsear biblia indexada: {e}"))?;
 
-        let mut list_verses = state.verses.lock().unwrap();
-        let mut words_indexed = state.words.lock().unwrap();
+        let mut list_verses = lock(&state.verses);
+        let mut words_indexed = lock(&state.words);
 
         list_verses.clear();
         words_indexed.clear();
@@ -50,8 +65,8 @@ fn index_the_bible(bible: &Bible, state: &tauri::State<IndexedBible>) -> Result<
             words_indexed.insert(k, v);
         }
     } else {
-        let mut list_verses = state.verses.lock().unwrap();
-        let mut words_indexed = state.words.lock().unwrap();
+        let mut list_verses = lock(&state.verses);
+        let mut words_indexed = lock(&state.words);
 
         let mut cont: usize = 1; // Empezar desde 1 para que coincida con los números de versículo
 
@@ -122,10 +137,10 @@ fn get_clean_word(word: &str) -> String {
 #[tauri::command]
 pub fn search_in_bible(
     search: String,
-    state: tauri::State<IndexedBible>,
+    state: tauri::State<BibleState>,
 ) -> Option<Vec<IndexedVerse>> {
-    let words = state.words.lock().unwrap();
-    let verses = state.verses.lock().unwrap();
+    let words = lock(&state.words);
+    let verses = lock(&state.verses);
 
     // Limpiar toda la frase manteniendo los espacios
     let clean_string: String = clean_phrase(&search);
@@ -137,21 +152,16 @@ pub fn search_in_bible(
 
     // Encontrar IDs que contienen todas las palabras
     let first_word = split_string[0];
-    let mut result_ids: Vec<usize> = match words.get(first_word) {
-        Some(ids) => ids.clone(),
-        None => return None, // Si la primera palabra no existe
+    let mut result_ids: Vec<usize> = {
+        let ids = words.get(first_word)?;
+        ids.clone()
     };
 
     for word in &split_string[1..] {
-        match words.get(*word) {
-            Some(verse_ids) => {
-                let verse_ids: HashSet<usize> = verse_ids.iter().copied().collect();
-                result_ids.retain(|id| verse_ids.contains(id));
-                if result_ids.is_empty() {
-                    return None;
-                }
-            }
-            None => return None,
+        let verse_ids: HashSet<usize> = words.get(*word)?.iter().copied().collect();
+        result_ids.retain(|id| verse_ids.contains(id));
+        if result_ids.is_empty() {
+            return None;
         }
     }
 
@@ -212,20 +222,16 @@ pub fn save_available_list_of_bibles(bibles: Vec<ShortBible>) -> Result<(), Stri
     let available_bibles =
         serde_json::to_string(&bibles).map_err(|e| format!("Error de conversion de JSON: {e}"))?;
 
-    fs::write(
-        format!("{}/available_bibles.json", get_settings_path()),
-        available_bibles,
-    )
-    .map_err(|e| format!("Error guardando informacion: {e}"))?;
+    fs::write(get_available_bibles_path(), available_bibles)
+        .map_err(|e| format!("Error guardando informacion: {e}"))?;
 
     Ok(())
 }
 
 #[tauri::command]
 pub fn get_available_list_of_bibles() -> Result<Vec<ShortBible>, String> {
-    let available_bibles_string =
-        fs::read_to_string(format!("{}/available_bibles.json", get_settings_path()))
-            .map_err(|e| format!("Error guardando informacion: {e}"))?;
+    let available_bibles_string = fs::read_to_string(get_available_bibles_path())
+        .map_err(|e| format!("Error guardando informacion: {e}"))?;
 
     let available_bibles: Vec<ShortBible> = serde_json::from_str(&available_bibles_string)
         .map_err(|e| format!("Error de conversion de JSON: {e}"))?;
@@ -234,7 +240,7 @@ pub fn get_available_list_of_bibles() -> Result<Vec<ShortBible>, String> {
 }
 
 #[tauri::command]
-pub fn save_bible(bible: Bible) -> Result<(), String> {
+pub fn save_bible(bible: Bible, state: tauri::State<BibleState>) -> Result<(), String> {
     let bible_string =
         serde_json::to_string(&bible).map_err(|e| format!("Error de parseo json: {e}"))?;
 
@@ -243,6 +249,16 @@ pub fn save_bible(bible: Bible) -> Result<(), String> {
         bible_string,
     )
     .map_err(|e| format!("Error de escritura: {e}"))?;
+
+    // Si la biblia guardada estaba cacheada, la caché deja de ser válida.
+    let mut cache = lock(&state.cache);
+
+    if cache
+        .as_ref()
+        .is_some_and(|cached| cached.abbreviation == bible.abbreviation)
+    {
+        *cache = None;
+    }
 
     Ok(())
 }
@@ -262,20 +278,26 @@ pub struct SerialisableIndexedBible {
     pub words: HashMap<String, Vec<usize>>,
 }
 
-pub struct IndexedBible {
+/// Estado del dominio bíblico: índice de búsqueda y caché de la biblia activa.
+pub struct BibleState {
     pub verses: Mutex<HashMap<usize, IndexedVerse>>,
     pub words: Mutex<HashMap<String, Vec<usize>>>,
-    pub marks: Mutex<Vec<Mark>>,
-    pub notes: Mutex<HashMap<String, Note>>,
+    pub cache: Mutex<Option<CachedBible>>,
 }
 
-impl Default for IndexedBible {
+/// Biblia cargada recientemente, reutilizada para evitar releer el JSON y
+/// reindexar en cada selección.
+pub struct CachedBible {
+    pub abbreviation: String,
+    pub bible: Bible,
+}
+
+impl Default for BibleState {
     fn default() -> Self {
         Self {
             verses: Mutex::new(HashMap::new()),
             words: Mutex::new(HashMap::new()),
-            marks: Mutex::new(Vec::new()),
-            notes: Mutex::new(HashMap::new()),
+            cache: Mutex::new(None),
         }
     }
 }
@@ -345,7 +367,7 @@ pub struct IndexedVerse {
 
 #[cfg(test)]
 mod tests {
-    use super::{clean_phrase, get_clean_word};
+    use super::{clean_phrase, get_clean_word, Bible};
 
     #[test]
     fn limpia_palabras_con_acentos_y_signos() {
@@ -361,5 +383,58 @@ mod tests {
         assert_eq!(clean_phrase("  El   Río  "), "el rio");
         assert_eq!(clean_phrase("Dios es amor"), "dios es amor");
         assert_eq!(clean_phrase("   "), "");
+    }
+
+    #[test]
+    fn valida_esquema_de_biblia() {
+        let json = r#"{
+            "translation": "Biblia de prueba",
+            "abbreviation": "TST",
+            "description": "Traducción de ejemplo para tests",
+            "lang": "es",
+            "language": "Español",
+            "direction": "LTR",
+            "encoding": "UTF-8",
+            "books": [{
+                "nr": 1,
+                "name": "Génesis",
+                "chapters": [{
+                    "chapter": 1,
+                    "name": "Capítulo 1",
+                    "verses": [{
+                        "chapter": 1,
+                        "verse": 1,
+                        "name": "Génesis 1:1",
+                        "text": "En el principio creó Dios los cielos y la tierra."
+                    }]
+                }]
+            }]
+        }"#;
+
+        let bible: Bible = serde_json::from_str(json).expect("el ejemplo mínimo debe deserializar");
+
+        assert_eq!(bible.abbreviation, "TST");
+        assert_eq!(bible.direction, "LTR");
+        assert_eq!(bible.books.len(), 1);
+
+        let book = &bible.books[0];
+        assert_eq!(book.nr, 1);
+        assert_eq!(book.chapters.len(), 1);
+
+        let chapter = &book.chapters[0];
+        assert_eq!(chapter.chapter, 1);
+        assert_eq!(chapter.verses.len(), 1);
+
+        let verse = &chapter.verses[0];
+        assert_eq!(verse.chapter, 1);
+        assert_eq!(verse.verse, 1);
+        assert_eq!(verse.name, "Génesis 1:1");
+        assert!(verse.text.contains("En el principio"));
+    }
+
+    #[test]
+    fn rechaza_biblia_sin_campos_requeridos() {
+        let json = r#"{ "translation": "Incompleta" }"#;
+        assert!(serde_json::from_str::<Bible>(json).is_err());
     }
 }

@@ -1,7 +1,8 @@
 {
-    "font_size": 16,
-    "bible_form_lineal": false,
-    "current_book": 0,
-    "current_chapter": 1,
-    "current_bible": ""
+  "font_size": 16,
+  "bible_form_lineal": false,
+  "current_book": 0,
+  "current_chapter": 1,
+  "current_bible": "",
+  "language": "en"
 }

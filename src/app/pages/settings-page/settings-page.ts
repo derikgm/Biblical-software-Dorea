@@ -1,29 +1,56 @@
 import { HttpClient } from '@angular/common/http';
-import { AfterViewInit, Component, ElementRef, inject, signal, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  OnDestroy,
+  computed,
+  inject,
+  signal,
+  ViewChild,
+} from '@angular/core';
 import { GlobalSettingsServices } from '../../services/global-settings-services';
 import { invoke } from '@tauri-apps/api/core';
 import { BibleServices } from '../../services/bible-services';
 import { Bible } from '../../interfaces/bible-interface';
 import { MarkerServices } from '../../services/marker-services';
+import { LanguageServices } from '../../services/language-services';
+
+type DownloadStatus = 'idle' | 'downloading' | 'completed' | 'error' | 'cancelled';
 
 @Component({
   selector: 'app-settings-page',
   imports: [],
   templateUrl: 'settings-page.html',
 })
-export class SettingsPage implements AfterViewInit {
+export class SettingsPage implements AfterViewInit, OnDestroy {
   @ViewChild('select_bible_element') select_bible_element!: ElementRef<HTMLSelectElement>;
+  @ViewChild('language_select_element') language_select_element!: ElementRef<HTMLSelectElement>;
 
   bibles_traslations_api = 'https://api.getbible.net/v2/translations.json';
   available_biblies = signal<AvailableBibleList[]>([]);
   bibles_per_language = signal<Map<string, ShortBible[]>>(new Map());
+  download_groups = computed(() =>
+    Array.from(this.bibles_per_language().entries()).map(([language, bibles]) => ({
+      language,
+      bibles,
+    })),
+  );
+
+  download_progress = signal<number>(0);
+  download_status = signal<DownloadStatus>('idle');
+  downloading_abbreviation = signal<string | null>(null);
+  is_loading_available = signal<boolean>(false);
 
   http = inject(HttpClient);
   gss = inject(GlobalSettingsServices);
   bible_services = inject(BibleServices);
   marker_services = inject(MarkerServices);
+  lang = inject(LanguageServices);
 
-  async ngAfterViewInit() {
+  private abort_controller = new AbortController();
+
+  async ngAfterViewInit(): Promise<void> {
     await invoke('get_local_bibles', {})
       .then((v) => {
         const bibles_string = v as string[];
@@ -67,10 +94,12 @@ export class SettingsPage implements AfterViewInit {
       });
 
     this.select_bible_element.nativeElement.value = this.gss.settings.current_bible;
+    this.language_select_element.nativeElement.value = this.lang.current_language();
   }
 
-  async get_avaliable_bibles() {
-    this.gss.is_loading.set(true);
+  async get_available_bibles(): Promise<void> {
+    this.is_loading_available.set(true);
+
     this.http.get(this.bibles_traslations_api).subscribe({
       next: (data) => {
         const translations: ShortBible[] = Object.values(data) as ShortBible[];
@@ -96,79 +125,121 @@ export class SettingsPage implements AfterViewInit {
           });
         }
 
-        invoke('save_available_list_of_bibles', { bibles: translations });
+        invoke('save_available_list_of_bibles', { bibles: translations }).catch((e) => {
+          console.error(e);
+        });
       },
       error: (err) => {
         console.error(err);
-        this.gss.is_loading.set(false);
       },
       complete: () => {
-        this.gss.is_loading.set(false);
+        this.is_loading_available.set(false);
       },
     });
   }
 
-  is_downloaded_bible(bible_abb: string) {
-    return this.available_biblies().find((ab) => ab.abbreviation == bible_abb);
+  is_downloaded_bible(bible_abb: string): boolean {
+    return this.available_biblies().find((ab) => ab.abbreviation == bible_abb) != undefined;
   }
 
-  async select_bible(select_target: EventTarget | null) {
+  is_downloading(bible_abbreviation: string): boolean {
+    return (
+      this.download_status() == 'downloading' &&
+      this.downloading_abbreviation() == bible_abbreviation
+    );
+  }
+
+  async select_language(select_target: EventTarget | null): Promise<void> {
     const select = select_target as HTMLSelectElement;
 
-    if (select.value == '') {
+    if (!select.value) return;
+
+    await this.lang.set_language(select.value);
+    select.value = this.lang.current_language();
+  }
+
+  async select_bible(select_target: EventTarget | null): Promise<void> {
+    const select = select_target as HTMLSelectElement;
+
+    if (!select.value) {
       this.select_bible_element.nativeElement.value = this.gss.settings.current_bible;
       return;
     }
 
-    this.gss.is_loading.set(true);
-
     await this.bible_services.select_bible(select.value);
     await this.marker_services.init();
-
-    this.gss.is_loading.set(false);
   }
 
-  async download_bible(select_target: EventTarget | null) {
-    const el = select_target as HTMLSelectElement;
-    const value_string = el.value.toString().split('|');
+  async download_bible(bible: ShortBible): Promise<void> {
+    if (this.download_status() == 'downloading') return;
 
-    const short_bible = this.bibles_per_language()
-      .get(value_string[0])
-      ?.find((b) => {
-        return b.abbreviation == value_string[1];
-      });
+    this.download_status.set('downloading');
+    this.download_progress.set(0);
+    this.downloading_abbreviation.set(bible.abbreviation);
 
-    if (!short_bible) return;
+    const controller = new AbortController();
+    this.abort_controller = controller;
 
-    // Validación de origen: solo se permiten descargas de la API oficial
-    const allowed_origin = 'https://api.getbible.net/';
-    if (!short_bible.url.startsWith(allowed_origin)) {
-      console.error('Origen de descarga no permitido:', short_bible.url);
-      this.gss.is_loading.set(false);
-      return;
+    try {
+      await this.download_bible_stream(bible, controller);
+      this.download_status.set('completed');
+    } catch (error) {
+      if (controller.signal.aborted) {
+        this.download_status.set('cancelled');
+        return;
+      }
+
+      this.download_status.set('error');
+      console.error('Error al descargar la biblia:', error);
+    }
+  }
+
+  cancel_download(): void {
+    this.abort_controller.abort();
+  }
+
+  async download_bible_stream(bible: ShortBible, controller: AbortController): Promise<void> {
+    const response = await fetch(bible.url, { signal: controller.signal });
+
+    if (!response.ok) throw new Error(`Error al descargar la biblia: ${response.status}`);
+
+    const content_length = Number(response.headers.get('content-length') ?? 0);
+    const reader = response.body?.getReader();
+
+    if (!reader) throw new Error('No se pudo obtener el flujo de descarga');
+
+    const chunks: Uint8Array[] = [];
+    let received_bytes = 0;
+
+    while (true) {
+      const { done, value } = await reader.read();
+
+      if (done || !value) break;
+
+      chunks.push(value);
+      received_bytes += value.byteLength;
+
+      const progress =
+        content_length > 0 ? Math.min(100, Math.round((received_bytes / content_length) * 100)) : 0;
+
+      this.download_progress.set(progress);
     }
 
-    this.gss.is_loading.set(true);
+    const buffer = new Uint8Array(received_bytes);
+    let offset = 0;
 
-    this.http.get<Bible>(short_bible.url).subscribe({
-      next: async (bible) => {
-        await invoke('save_bible', { bible }).catch((e) => {
-          console.error('Error guardando la biblia:', e);
-        });
+    for (const chunk of chunks) {
+      buffer.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
 
-        this.available_biblies.update((ab) => {
-          ab.push({ abbreviation: bible.abbreviation, lang: bible.lang });
-          return ab;
-        });
+    const downloaded_bible = JSON.parse(new TextDecoder().decode(buffer)) as Bible;
 
-        this.gss.is_loading.set(false);
-      },
+    await invoke('save_bible', { bible: downloaded_bible });
+  }
 
-      error: (e) => {
-        console.error(e);
-        this.gss.is_loading.set(false);
-      },
-    });
+  ngOnDestroy(): void {
+    this.abort_controller.abort();
   }
 }
 

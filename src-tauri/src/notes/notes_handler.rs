@@ -1,11 +1,13 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs::File;
+use std::sync::Mutex;
 use std::{fs, fs::ReadDir, path::Path};
 
-use crate::bible::bible_handler::IndexedBible;
 use crate::bible::marker_handler::Mark;
-use crate::helpers::directory_handler::{get_note_path, validate_note_path};
+use crate::helpers::concurrency::lock;
+use crate::helpers::directory_handler::{get_linked_notes_path, get_note_path, validate_note_path};
+use crate::helpers::file_handler::write_json_atomic;
 
 #[tauri::command]
 pub fn save_note(dir: &str, content: &str) -> Result<bool, String> {
@@ -145,8 +147,12 @@ pub fn delete_note(dir: &str, is_dir: bool) -> Result<bool, String> {
 }
 
 #[tauri::command]
-pub fn get_notes_folders(state: tauri::State<IndexedBible>) -> Result<Folder, String> {
-    let linked_notes_path = format!("{}/linked_notes.json", get_note_path());
+pub fn get_notes_folders(state: tauri::State<NoteState>) -> Result<Folder, String> {
+    // Se sostiene el lock durante la lectura y la construcción del árbol para
+    // que una escritura concurrente de `save_linked_mark` no pierda cambios.
+    let mut notes = lock(&state.notes);
+
+    let linked_notes_path = get_linked_notes_path();
 
     // Cargar las notas con marcas vinculadas (si existen) para poblar el árbol
     let linked_notes: HashMap<String, Note> = if Path::new(&linked_notes_path).exists() {
@@ -170,7 +176,6 @@ pub fn get_notes_folders(state: tauri::State<IndexedBible>) -> Result<Folder, St
     )
     .map_err(|e| e.to_string())?;
 
-    let mut notes = state.notes.lock().unwrap();
     *notes = linked_notes;
 
     Ok(root_folder)
@@ -244,26 +249,16 @@ fn surf_folders(
 }
 
 #[tauri::command]
-pub fn save_linked_mark(note: Note, state: tauri::State<IndexedBible>) -> Result<(), String> {
-    let mut notes = state.notes.lock().unwrap();
-    let dir = note.dir.clone();
+pub fn save_linked_mark(note: Note, state: tauri::State<NoteState>) -> Result<(), String> {
+    let mut notes = lock(&state.notes);
 
-    if let Some(hash_note) = notes.get_mut(&note.dir) {
-        *hash_note = note;
-    } else {
-        notes.insert(dir, note);
-    }
+    notes.insert(note.dir.clone(), note);
 
-    let hash_notes = notes.clone();
+    let content =
+        serde_json::to_string(&*notes).map_err(|e| format!("Error de parseo de Json: {e}"))?;
 
-    let content_string =
-        serde_json::to_string(&hash_notes).map_err(|e| format!("Error de parseo de Json: {e}"))?;
-
-    let _ = fs::write(
-        format!("{}/linked_notes.json", get_note_path()),
-        content_string,
-    )
-    .map_err(|e| format!("Error de escritura de link_note: {e}"));
+    write_json_atomic(&get_linked_notes_path(), &content)
+        .map_err(|e| format!("Error de escritura de link_note: {e}"))?;
 
     Ok(())
 }
@@ -283,4 +278,17 @@ pub struct Folder {
     open: bool,
     folders: Vec<Folder>,
     files: Vec<Note>,
+}
+
+/// Estado del dominio de notas: notas vinculadas a marcas de biblia.
+pub struct NoteState {
+    pub notes: Mutex<HashMap<String, Note>>,
+}
+
+impl Default for NoteState {
+    fn default() -> Self {
+        Self {
+            notes: Mutex::new(HashMap::new()),
+        }
+    }
 }

@@ -30,7 +30,7 @@
     [style.padding-left.rem]="floor() * 0.5"
   >
     <button type="button" class="reset-button cursor-pointer" (click)="open_folder()">
-      <ng-icon [name]="this.is_open() ? 'open' : 'close'" />
+      <ng-icon [name]="folder_icon()" />
       {{this.folders()?.folder_name}}
     </button>
   </p>
@@ -43,7 +43,7 @@
     (contextmenu)="show_options($event, $index); $event.stopPropagation()"
     tabindex="0"
     [style.padding-left.rem]="floor() * 0.75"
-    [class.file-selected]="folder_services.current_note() === file"
+    [class.file-selected]="notes_services.current_note() === file"
     class="cursor-pointer w-full hover:bg-gray-200 dark:hover:bg-gray-700 flex"
   >
     <span class="text-blue-600 dark:text-blue-400">

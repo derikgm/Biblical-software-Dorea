@@ -1,8 +1,8 @@
-<header class="sticky top-0 dark-bg light-bg flex items-center border-b-2">
+<header class="sticky top-0 surface flex items-center border-b-2">
   <div class="w-12 px-3"></div>
 
-  <div class="justify-between flex w-full px-1 py-1">
-    <div class="flex space-x-2 border-2 rounded-lg px-2 border-gray-500">
+  <div class="justify-between flex w-full min-w-0 gap-2 px-1 py-1">
+    <div class="flex shrink-0 space-x-2 border-2 rounded-lg px-2 border-gray-500">
       <button
         class="px-1 items-center justify-center"
         (click)="font_settings_services.changeSize(true)"
@@ -13,7 +13,7 @@
 
       <input
         type="text"
-        class="w-5 dark-bg light-bg"
+        class="w-5 surface"
         [value]="font_settings_services.font_size()"
         (change)="font_settings_services.changeSizeNumber(+$event.target.value)"
       />
@@ -27,7 +27,7 @@
       </button>
     </div>
 
-    <div class="inline">
+    <div class="inline min-w-0 truncate">
       @if(bible_services.current_book()) {
       <p class="inline">
         {{bible_services.current_book()?.name}} {{bible_services.current_chapter()}}
@@ -35,12 +35,14 @@
       }
     </div>
 
-    <div class="flex flex-row items-center justify-center">
-      <div class="bg-white rounded-lg border-2 w-full flex dark:bg-slate-800 border-gray-500">
+    <div class="flex min-w-0 flex-1 flex-row items-center justify-end">
+      <div
+        class="bg-white rounded-lg border-2 w-full max-w-xs min-w-0 flex dark:bg-slate-800 border-gray-500"
+      >
         <input
           type="text"
           #search_input
-          class="px-2 border-r-2 rounded-l-lg outline outline-none dark:bg-slate-800 border-gray-500"
+          class="min-w-0 px-2 border-r-2 rounded-l-lg outline outline-none dark:bg-slate-800 border-gray-500"
           (change)="search_in_bible()"
         />
 
