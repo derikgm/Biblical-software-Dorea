@@ -9,12 +9,12 @@ import {
 } from '@angular/core';
 import { NgIcon } from '@ng-icons/core';
 import { FontSettingsServices } from '../../services/font-settings-services';
-import { provideBibleControlIcons } from '../bible-icons';
+import { provide_bible_control_icons } from '../bible-icons';
 
 @Component({
   selector: 'app-bible-option',
   imports: [NgIcon],
-  providers: [provideBibleControlIcons()],
+  providers: [provide_bible_control_icons()],
   template: `
     <div #container class="container">
       <div class="option-group">

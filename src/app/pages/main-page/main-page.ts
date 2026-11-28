@@ -17,7 +17,7 @@ import { FontSettingsServices } from '../../services/font-settings-services';
 import { MarkerComponent } from '../../components/marker-component/marker-component';
 import { BibleServices } from '../../services/bible-services';
 import { VisibleDirective } from '../../directives/visible-directive';
-import { provideBibleControlIcons } from '../../components/bible-icons';
+import { provide_bible_control_icons } from '../../components/bible-icons';
 import { BibleOptionComponent } from '../../components/bible-option-component/bible-option-component';
 import { GlobalSettingsServices } from '../../services/global-settings-services';
 import { LanguageServices } from '../../services/language-services';
@@ -29,20 +29,20 @@ import { MARK_HIGHLIGHTS } from '../../components/mark-highlights';
 @Component({
   selector: 'app-main-page',
   imports: [MarkerComponent, VisibleDirective, BibleOptionComponent, MarkOptionsComponent],
-  providers: [provideBibleControlIcons()],
+  providers: [provide_bible_control_icons()],
   templateUrl: './main-page.html',
 })
 export class MainPage implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('mark_options_component') mark_options_component!: ElementRef<HTMLDivElement>;
   @ViewChild('marker_component') marker_component!: ElementRef<HTMLDivElement>;
-  @ViewChildren('versiculo') versiculos!: QueryList<ElementRef<HTMLParagraphElement>>;
+  @ViewChildren('verse_element') verse_elements!: QueryList<ElementRef<HTMLParagraphElement>>;
   @ViewChildren('chap_header') chap_headers!: QueryList<ElementRef<HTMLParagraphElement>>;
   @ViewChildren('div_chapter') div_chapter!: QueryList<ElementRef<HTMLDivElement>>;
 
-  rangeSelected!: Range | undefined;
+  range_selected!: Range | undefined;
   visibility_range: number[] = [];
 
-  fontSettingsServices = inject(FontSettingsServices);
+  font_settings_services = inject(FontSettingsServices);
   bible_services = inject(BibleServices);
   marker_services = inject(MarkerServices);
   bible_render = inject(BibleRenderService);
@@ -109,7 +109,7 @@ export class MainPage implements OnInit, AfterViewInit, OnDestroy {
           setTimeout(() => {
             this.scrolling = true;
 
-            const verse = this.versiculos.find(
+            const verse = this.verse_elements.find(
               (el) => el.nativeElement.id == verse_id,
             )?.nativeElement;
 
@@ -191,13 +191,13 @@ export class MainPage implements OnInit, AfterViewInit, OnDestroy {
 
   onMouseUp(event: MouseEvent) {
     this.showMarker(event);
-    this.fixSelection();
+    this.fix_selection();
     this.close_mark_options();
   }
 
   showMarker(event: MouseEvent) {
     if (document.getSelection() && !document.getSelection()?.isCollapsed) {
-      this.rangeSelected = document.getSelection()?.getRangeAt(0);
+      this.range_selected = document.getSelection()?.getRangeAt(0);
       this.is_marker_open.set(true);
 
       const pos = this.bible_render.calc_floating_options_position(
@@ -237,7 +237,7 @@ export class MainPage implements OnInit, AfterViewInit, OnDestroy {
   changeFontSize(event: WheelEvent) {
     if (event.ctrlKey) {
       event.preventDefault(); // Por si acaso...
-      this.fontSettingsServices.changeSize(event.deltaY > 0 ? false : true);
+      this.font_settings_services.changeSize(event.deltaY > 0 ? false : true);
     }
   }
 
@@ -257,18 +257,18 @@ export class MainPage implements OnInit, AfterViewInit, OnDestroy {
       case '+':
       case '=': {
         event.preventDefault();
-        this.fontSettingsServices.changeSize(true);
+        this.font_settings_services.changeSize(true);
         break;
       }
       case '-':
       case '_': {
         event.preventDefault();
-        this.fontSettingsServices.changeSize(false);
+        this.font_settings_services.changeSize(false);
         break;
       }
       case '0': {
         event.preventDefault();
-        this.fontSettingsServices.changeSizeNumber(16);
+        this.font_settings_services.changeSizeNumber(16);
         break;
       }
       default: {
@@ -277,12 +277,12 @@ export class MainPage implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  fixSelection() {
-    if (this.rangeSelected) {
-      const startText = this.rangeSelected.startContainer.textContent;
-      const endText = this.rangeSelected.endContainer.textContent;
-      let startOffset = this.rangeSelected.startOffset;
-      let endOffset = this.rangeSelected.endOffset - 1;
+  fix_selection() {
+    if (this.range_selected) {
+      const startText = this.range_selected.startContainer.textContent;
+      const endText = this.range_selected.endContainer.textContent;
+      let startOffset = this.range_selected.startOffset;
+      let endOffset = this.range_selected.endOffset - 1;
 
       let stop_overflow = 100;
 
@@ -304,38 +304,38 @@ export class MainPage implements OnInit, AfterViewInit, OnDestroy {
         }
       }
 
-      this.rangeSelected.setStart(this.rangeSelected.startContainer, startOffset + 1);
-      this.rangeSelected.setEnd(this.rangeSelected.endContainer, endOffset);
+      this.range_selected.setStart(this.range_selected.startContainer, startOffset + 1);
+      this.range_selected.setEnd(this.range_selected.endContainer, endOffset);
     }
 
-    const end_node = this.rangeSelected?.endContainer;
+    const end_node = this.range_selected?.endContainer;
     const is_verse_number = end_node?.parentElement?.tagName === 'SUP';
 
     if (is_verse_number) {
-      this.rangeSelected = undefined;
+      this.range_selected = undefined;
       document.getSelection()?.removeAllRanges();
       this.is_marker_open.set(false);
     }
   }
 
-  handlerSelected(color: number) {
-    if (this.versiculos.length == 0) return;
-    if (this.rangeSelected === undefined) return;
+  handler_selected(color: number) {
+    if (this.verse_elements.length == 0) return;
+    if (this.range_selected === undefined) return;
 
-    if (this.rangeSelected.endContainer !== this.rangeSelected.startContainer) {
-      const chap_parent = this.rangeSelected.startContainer.parentElement?.parentElement
+    if (this.range_selected.endContainer !== this.range_selected.startContainer) {
+      const chap_parent = this.range_selected.startContainer.parentElement?.parentElement
         ?.parentElement as HTMLDivElement | null;
 
       if (!chap_parent) return;
 
       const start_verse =
-        this.rangeSelected.startContainer.parentElement?.parentElement?.firstChild?.textContent ??
+        this.range_selected.startContainer.parentElement?.parentElement?.firstChild?.textContent ??
         0;
       const end_verse =
-        this.rangeSelected.endContainer.parentElement?.parentElement?.firstChild?.textContent ?? 0;
+        this.range_selected.endContainer.parentElement?.parentElement?.firstChild?.textContent ?? 0;
 
-      const start = this.rangeSelected.startOffset;
-      const end = this.rangeSelected.endOffset;
+      const start = this.range_selected.startOffset;
+      const end = this.range_selected.endOffset;
 
       const current_book_number = (this.current_book()?.nr ?? 1) - 1;
 
@@ -357,21 +357,21 @@ export class MainPage implements OnInit, AfterViewInit, OnDestroy {
       this.marker_services.save_mark(color, +start_verse - 1, +end_verse - 1, start, end);
     } else {
       const verse =
-        this.rangeSelected.startContainer.parentElement?.parentElement?.firstChild?.textContent ??
+        this.range_selected.startContainer.parentElement?.parentElement?.firstChild?.textContent ??
         1;
 
       this.marker_services.save_mark(
         color,
         +verse - 1,
         +verse - 1,
-        this.rangeSelected.startOffset,
-        this.rangeSelected.endOffset,
+        this.range_selected.startOffset,
+        this.range_selected.endOffset,
       );
 
       const span = document.createElement('span');
       span.classList.add(...MARK_HIGHLIGHTS[color]);
 
-      this.rangeSelected.surroundContents(span);
+      this.range_selected.surroundContents(span);
       document.getSelection()?.removeAllRanges();
     }
   }

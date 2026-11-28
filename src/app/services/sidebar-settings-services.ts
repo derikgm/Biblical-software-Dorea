@@ -12,12 +12,12 @@ export class SidebarSettingsServices {
   /** Indica si el panel lateral extendido está abierto (se alterna al pulsar su ancla). */
   extended_sidebar_open = signal<boolean>(false);
   sidebar_extended_size = signal<number>(13);
-  enabled_extended_sidebar_rezising = signal<boolean>(false);
+  enabled_extended_sidebar_resizing = signal<boolean>(false);
 
   current_path = signal<CurrentPath>(CurrentPath.BIBLE);
 
   enabled_resizing(e: MouseEvent) {
-    this.enabled_extended_sidebar_rezising.set(true);
+    this.enabled_extended_sidebar_resizing.set(true);
     this.click_position_init = e.x;
     this.sidebar_extended_size_init = this.sidebar_extended_size();
 
@@ -37,7 +37,7 @@ export class SidebarSettingsServices {
   }
 
   disable_resizing() {
-    this.enabled_extended_sidebar_rezising.set(false);
+    this.enabled_extended_sidebar_resizing.set(false);
     document.removeEventListener('mousemove', this.movement_capture_function);
   }
 

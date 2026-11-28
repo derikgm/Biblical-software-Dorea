@@ -15,15 +15,15 @@ export class BibleRenderService {
   calc_floating_options_position(nativeElement: HTMLDivElement, x_event: number, y_event: number) {
     const marker_width = nativeElement.getBoundingClientRect().width;
     const marker_height = nativeElement.getBoundingClientRect().height;
-    const father_width = nativeElement?.parentElement?.getBoundingClientRect().width ?? 0;
+    const parent_width = nativeElement?.parentElement?.getBoundingClientRect().width ?? 0;
 
-    const excedent_right = father_width - (marker_width / 2 + x_event);
-    const excedent_left = x_event - marker_width / 2;
+    const excess_right = parent_width - (marker_width / 2 + x_event);
+    const excess_left = x_event - marker_width / 2;
 
     let x_pos = x_event - marker_width / 2;
 
-    if (excedent_right < 0) x_pos = x_pos + excedent_right;
-    if (excedent_left < 0) x_pos = x_pos - excedent_left;
+    if (excess_right < 0) x_pos = x_pos + excess_right;
+    if (excess_left < 0) x_pos = x_pos - excess_left;
 
     return {
       x: x_pos,
@@ -31,7 +31,7 @@ export class BibleRenderService {
     };
   }
 
-  paint_seccion(
+  paint_section(
     node: ChildNode,
     start: number,
     end: number,
@@ -76,7 +76,7 @@ export class BibleRenderService {
         const start = i == start_verse ? start_mark : 0;
         const end = i == end_verse ? end_mark : (node.textContent?.length ?? 0);
 
-        this.paint_seccion(node, start, end, style, mark_index, mark_book, on_mark_click);
+        this.paint_section(node, start, end, style, mark_index, mark_book, on_mark_click);
       }
     }
   }
@@ -99,7 +99,7 @@ export class BibleRenderService {
               const node = chapter?.childNodes[m.start_verse + 1]?.lastChild?.lastChild;
 
               if (node) {
-                this.paint_seccion(node, m.start, m.end, m.style, index, m.book, on_mark_click);
+                this.paint_section(node, m.start, m.end, m.style, index, m.book, on_mark_click);
               }
             } else {
               this.paint_several_sections(

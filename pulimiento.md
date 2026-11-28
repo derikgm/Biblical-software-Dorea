@@ -24,7 +24,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 - **Sección 2 (lógica):** 16/16 completados.
 - **Sección 3 (Rust):** 15/15 completados.
 - **Sección 4 (limpieza):** 7/7 completados.
-- **Sección 5 (organización):** 14/15 completados.
+- **Sección 5 (organización):** 15/15 completados.
 - **Sección 6 (diseño):** 15/15 completados.
 - **Sección 7 (accesibilidad):** 6/6 completados.
 - **Sección 8 (rendimiento):** 8/8 completados.
@@ -103,7 +103,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 - [x] 🟠 **Nombres de archivos inconsistentes.** Mezcla `_` y `-`: `bible_option-component.ts`, `folder_options-component.ts`, `mark_options-component.ts`, `search_note-component.ts`, `search_result-component.ts`, `tree_folder-component.ts`, `verse_navigation-component.ts`. Estandarizar. Todos renombrados a kebab-case con `git mv` (componentes, `tree-folder-interfaces.ts`, `font-settings-services.ts`, `global-settings-services.ts`, `marker-services.ts`, `sidebar-settings-services.ts`); imports y `templateUrl`/`styleUrl` actualizados. ✅
 - [x] 🟠 **Carpeta mal escrita `src/app/stratergies/`.** Eliminada junto al `CustomRouteReuseStrategy` (código muerto, no estaba cableado). ✅
 - [x] 🟠 **Prefijo de selectores incoherente.** `angular.json` define `prefix: "app"`, pero los selectores son `main-page`, `notes-page`, etc. sin prefijo. Todos los selectores de componentes y directivas usan ahora `app-`/`appX` (`app-bible-option`, `app-sidebar`, `app-tree-folder`, `appElementVisible`, etc.) y las plantillas se actualizaron. ESLint lo exige como error. ✅
-- [ ] 🟠 **Idioma de nombres mezclado** (español/inglés y snake_case/camelCase). Adoptar una convención única.
+- [x] 🟠 **Idioma de nombres mezclado** (español/inglés y snake_case/camelCase). Adoptar una convención única. ✅ (convención documentada en `CONTRIBUTING.md`: inglés + `snake_case` en TS, `PascalCase` en tipos, `UPPER_SNAKE_CASE` en constantes y DTO de IPC con las claves de Rust; renombrados `ancor_handler`, `versiculo(s)`, `texto`, `paint_seccion`, `colorMark`, `handlerSelected`, `rangeSelected`, `fontSettingsServices`, `fixSelection`, `copySelected`, `provideBibleControlIcons`, `newDir`, `isDir` y erratas como `bibles_per_langauge`/`avalaible_list`/`available_biblies`/`notes_showed_lenght`/`rezising` — Lote 17).
 - [x] 🟠 **`current_path_enum` en minúsculas.** Renombrado a `CurrentPath`. ✅
 - [x] 🟡 **`NoteFSOptions` definido y sin usar.** Eliminado de `tree-folder-interfaces.ts`. ✅
 - [x] 🟡 **`README.md` era la plantilla por defecto.** Reemplazado por documentación real (descripción, requisitos, scripts, estructura, estado). ✅
@@ -251,7 +251,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 2 Lógica | **16/16** ✅ |
 | 3 Backend Rust | **15/15** ✅ |
 | 4 Limpieza | **7/7** ✅ |
-| 5 Organización | **13/15** ✅ |
+| 5 Organización | **15/15** ✅ |
 | 6 Diseño | **15/15** ✅ |
 | 7 Accesibilidad | **6/6** ✅ |
 | 8 Rendimiento | **8/8** ✅ |
@@ -266,7 +266,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 - **Frontend:** `pnpm run check` · `lint` · `format:check` · `build` → **todos ✅**.
 
 ### 🔜 Pendientes que quedan (para lotes siguientes)
-- **§5:** 1 pendiente (idioma de nombres).
+- **§5:** 0 pendientes (organización cerrada).
 - **§6:** 0 pendientes (diseño cerrada).
 - **§11:** 2 pendientes (fixtures + E2E).
 - **§13:** 7 pendientes (roadmap).
@@ -314,7 +314,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 - **Frontend:** `pnpm run check` ✅ · `lint` ✅ · `format:check` ✅ · `build` ✅ (tras el split de servicios).
 
 ### 🔜 Pendientes que quedan (para lotes siguientes)
-- **§5:** 1 pendiente (idioma de nombres).
+- **§5:** 0 pendientes (organización cerrada).
 - **§6:** 0 pendientes (diseño cerrada).
 - **§11:** 2 pendientes (fixtures + E2E).
 - **§13:** 7 pendientes (roadmap).
@@ -359,7 +359,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 13 Roadmap | **1/8** |
 
 ### 🔜 Pendientes que quedan (para lotes siguientes)
-- **§5:** 1 pendiente (idioma de nombres).
+- **§5:** 0 pendientes (organización cerrada).
 - **§6:** 0 pendientes (diseño cerrada).
 - **§11:** 2 pendientes (fixtures + E2E).
 - **§13:** 7 pendientes (roadmap).
@@ -400,7 +400,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 13 Roadmap | **1/8** |
 
 ### 🔜 Pendientes que quedan (para lotes siguientes)
-- **§5:** 1 pendiente (idioma de nombres).
+- **§5:** 0 pendientes (organización cerrada).
 - **§6:** 0 pendientes (diseño cerrada).
 - **§11:** 2 pendientes (fixtures + E2E).
 - **§13:** 7 pendientes (roadmap).
@@ -442,7 +442,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 13 Roadmap | **1/8** |
 
 ### 🔜 Pendientes que quedan (para lotes siguientes)
-- **§5:** 1 pendiente (idioma de nombres).
+- **§5:** 0 pendientes (organización cerrada).
 - **§6:** 0 pendientes (diseño cerrada).
 - **§11:** 2 pendientes (fixtures + E2E).
 - **§13:** 7 pendientes (roadmap).
@@ -485,7 +485,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 13 Roadmap | **1/8** |
 
 ### 🔜 Pendientes que quedan (para lotes siguientes)
-- **§5:** 1 pendiente (idioma de nombres).
+- **§5:** 0 pendientes (organización cerrada).
 - **§6:** 0 pendientes (diseño cerrada).
 - **§11:** 2 pendientes (fixtures + E2E).
 - **§13:** 7 pendientes (roadmap).
@@ -525,7 +525,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 13 Roadmap | **1/8** |
 
 ### 🔜 Pendientes que quedan (para lotes siguientes)
-- **§5:** 1 pendiente (idioma de nombres).
+- **§5:** 0 pendientes (organización cerrada).
 - **§6:** 0 pendientes (diseño cerrada).
 - **§11:** 2 pendientes (fixtures + E2E).
 - **§13:** 7 pendientes (roadmap).
@@ -552,7 +552,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 2 Lógica | **16/16** ✅ |
 | 3 Backend Rust | **15/15** ✅ |
 | 4 Limpieza | **7/7** ✅ |
-| 5 Organización | **14/15** ✅ |
+| 5 Organización | **15/15** ✅ |
 | 6 Diseño | **15/15** ✅ |
 | 7 Accesibilidad | **6/6** ✅ |
 | 8 Rendimiento | **8/8** ✅ |
@@ -563,7 +563,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 13 Roadmap | **1/8** |
 
 ### 🔜 Pendientes que quedan (para lotes siguientes)
-- **§5:** 1 pendiente (idioma de nombres).
+- **§5:** 0 pendientes (organización cerrada).
 - **§6:** 0 pendientes (diseño cerrada).
 - **§11:** 2 pendientes (fixtures + E2E).
 - **§13:** 7 pendientes (roadmap).
@@ -590,7 +590,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 2 Lógica | **16/16** ✅ |
 | 3 Backend Rust | **15/15** ✅ |
 | 4 Limpieza | **7/7** ✅ |
-| 5 Organización | **14/15** ✅ |
+| 5 Organización | **15/15** ✅ |
 | 6 Diseño | **15/15** ✅ |
 | 7 Accesibilidad | **6/6** ✅ |
 | 8 Rendimiento | **8/8** ✅ |
@@ -601,7 +601,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 13 Roadmap | **1/8** |
 
 ### 🔜 Pendientes que quedan (para lotes siguientes)
-- **§5:** 1 pendiente (idioma de nombres mezclado).
+- **§5:** 0 pendientes (organización cerrada).
 - **§6:** 0 pendientes (diseño cerrada).
 - **§11:** 2 pendientes (fixtures + E2E).
 - **§13:** 7 pendientes (roadmap).
@@ -632,7 +632,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 2 Lógica | **16/16** ✅ |
 | 3 Backend Rust | **15/15** ✅ |
 | 4 Limpieza | **7/7** ✅ |
-| 5 Organización | **14/15** ✅ |
+| 5 Organización | **15/15** ✅ |
 | 6 Diseño | **15/15** ✅ |
 | 7 Accesibilidad | **6/6** ✅ |
 | 8 Rendimiento | **8/8** ✅ |
@@ -643,7 +643,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 13 Roadmap | **1/8** |
 
 ### 🔜 Pendientes que quedan (para lotes siguientes)
-- **§5:** 1 pendiente (idioma de nombres mezclado).
+- **§5:** 0 pendientes (organización cerrada).
 - **§6:** 0 pendientes (diseño cerrada).
 - **§11:** 2 pendientes (fixtures + E2E).
 - **§13:** 7 pendientes (roadmap).
@@ -676,7 +676,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 2 Lógica | **16/16** ✅ |
 | 3 Backend Rust | **15/15** ✅ |
 | 4 Limpieza | **7/7** ✅ |
-| 5 Organización | **14/15** ✅ |
+| 5 Organización | **15/15** ✅ |
 | 6 Diseño | **15/15** ✅ |
 | 7 Accesibilidad | **6/6** ✅ |
 | 8 Rendimiento | **8/8** ✅ |
@@ -687,6 +687,45 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 13 Roadmap | **1/8** |
 
 ### 🔜 Pendientes que quedan (para lotes siguientes)
-- **§5:** 1 pendiente (idioma de nombres mezclado).
+- **§5:** 0 pendientes (organización cerrada).
+- **§11:** 2 pendientes (fixtures + E2E).
+- **§13:** 7 pendientes (roadmap).
+
+---
+
+## ✅ Lote 17 completado — §5 cerrada (convención de nombres)
+
+**Trabajo realizado (esta sesión):**
+
+- **Lote 17 — §5 Organización:**
+  1. **Convención documentada** en `CONTRIBUTING.md`: identificadores en inglés; TypeScript en `snake_case` (variables/campos/funciones), `PascalCase` (clases/tipos) y `UPPER_SNAKE_CASE` (constantes); Rust según rustfmt; archivos/selectores/CSS en `kebab-case`.
+  2. **DTO de IPC preservados:** las claves compartidas con Rust/JSON (`font_size`, `book_number`, `linked_marks`, claves i18n…) se mantienen; en `invoke` los argumentos multi-palabra siguen en `camelCase` (`newDir`, `isDir`).
+  3. **Identificadores en español eliminados:** `ancor_handler` → `anchor_handler`, `versiculo(s)` → `verse_element(s)`, `texto` → `text`, `paint_seccion` → `paint_section`.
+  4. **`camelCase` interno pasado a `snake_case`:** `colorMark`, `handlerSelected`, `rangeSelected`, `fontSettingsServices`, `fixSelection`, `copySelected`, `provideBibleControlIcons`, `newDir`, `isDir`.
+  5. **Erratas corregidas:** `previus_html_note`, `bibles_per_langauge`, `avalaible_list`, `available_biblies`, `avible_bible`, `notes_showed_lenght`, `bibles_traslations_api`, `enabled_extended_sidebar_rezising`, `father_width`, `excedent_*`.
+
+### ✅ Validación final (esta sesión)
+- **Frontend:** `pnpm run check` ✅ · `lint` ✅ · `format:check` ✅ · `build` ✅ (374.23 kB raw / 101.29 kB transfer).
+- **Backend:** sin cambios → ✅ (Lote 15).
+
+### 📊 Estado actual del checklist
+
+| Sección | Estado |
+|---|---|
+| 1 Críticos | **5/5** ✅ |
+| 2 Lógica | **16/16** ✅ |
+| 3 Backend Rust | **15/15** ✅ |
+| 4 Limpieza | **7/7** ✅ |
+| 5 Organización | **15/15** ✅ |
+| 6 Diseño | **15/15** ✅ |
+| 7 Accesibilidad | **6/6** ✅ |
+| 8 Rendimiento | **8/8** ✅ |
+| 9 Seguridad | **5/5** ✅ |
+| 10 Tooling/build | **10/10** ✅ |
+| 11 Pruebas | **1/3** |
+| 12 Documentación | **4/4** ✅ |
+| 13 Roadmap | **1/8** |
+
+### 🔜 Pendientes que quedan (para lotes siguientes)
 - **§11:** 2 pendientes (fixtures + E2E).
 - **§13:** 7 pendientes (roadmap).

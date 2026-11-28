@@ -12,6 +12,6 @@ export const BIBLE_CONTROL_ICONS = {
   top: heroPause,
 };
 
-export function provideBibleControlIcons() {
+export function provide_bible_control_icons() {
   return provideIcons(BIBLE_CONTROL_ICONS);
 }

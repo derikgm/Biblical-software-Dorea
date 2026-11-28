@@ -6,7 +6,7 @@
     [style.top.px]="y_marker_position()"
     [style.left.px]="x_marker_position()"
   >
-    <app-marker class="w-full h-full" (colorMark)="handlerSelected($event)" />
+    <app-marker class="w-full h-full" (color_mark)="handler_selected($event)" />
   </div>
 
   <div
@@ -38,7 +38,7 @@
           [id]="`${this.bible_services.current_book()?.nr}-${chapter.chapter}`"
           #chap_header
           class="font-bold text-center my-2 select-none"
-          [style.fontSize.px]="fontSettingsServices.font_size() * 1.5"
+          [style.fontSize.px]="font_settings_services.font_size() * 1.5"
         >
           {{chapter?.name}}
         </h1>
@@ -46,10 +46,10 @@
         @for (verse of chapter?.verses; track $index) {
         <p
           [id]="`${this.bible_services.current_book()?.nr}-${chapter.chapter}-${verse.verse}`"
-          #versiculo
+          #verse_element
           class="font-reading"
-          [style.fontSize.px]="fontSettingsServices.font_size()"
-          [class.inline]="fontSettingsServices.is_inline()"
+          [style.fontSize.px]="font_settings_services.font_size()"
+          [class.inline]="font_settings_services.is_inline()"
         >
           <sup class="font-bold z-0 select-none"> {{$index + 1}} </sup>
           <span class="flex-1"> {{verse.text}} </span>

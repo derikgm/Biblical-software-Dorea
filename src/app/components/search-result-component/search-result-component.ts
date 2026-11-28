@@ -33,7 +33,7 @@ import { FocusTrapDirective } from '../../directives/focus-trap.directive';
       copy: heroClipboard,
       goto: heroArrowTopRightOnSquare,
       copyAll: heroClipboardDocument,
-      copySelected: heroClipboardDocumentList,
+      copy_selected: heroClipboardDocumentList,
       close: heroXMark,
       quoteAll: coolDoubleQuotesR,
       quote: coolSingleQuotesR,
@@ -79,7 +79,7 @@ import { FocusTrapDirective } from '../../directives/focus-trap.directive';
                 class="border-2 flex p-0.5 rounded cursor-pointer"
                 (click)="copy_selected_verses()"
               >
-                <ng-icon name="copySelected" class="text-xl" />
+                <ng-icon name="copy_selected" class="text-xl" />
               </button>
 
               <button
@@ -344,8 +344,8 @@ export class SearchResultComponent implements AfterViewInit {
 }
 
 /** Escapa metacaracteres de RegExp para usarlos como literal en un patrón. */
-function escapeRegExp(texto: string): string {
-  return texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 interface HighlightSegment {
@@ -359,7 +359,7 @@ interface HighlightedVerse {
 }
 
 /**
- * Divide un texto en segmentos normales y resaltados según las palabras
+ * Divide un text en segmentos normales y resaltados según las palabras
  * buscadas. El resultado se renderiza con `@for`, sin `innerHTML`.
  */
 function build_highlight_segments(text: string, words: string[]): HighlightSegment[] {

@@ -27,8 +27,8 @@ export class SettingsPage implements AfterViewInit, OnDestroy {
   @ViewChild('select_bible_element') select_bible_element!: ElementRef<HTMLSelectElement>;
   @ViewChild('language_select_element') language_select_element!: ElementRef<HTMLSelectElement>;
 
-  bibles_traslations_api = 'https://api.getbible.net/v2/translations.json';
-  available_biblies = signal<AvailableBibleList[]>([]);
+  bibles_translations_api = 'https://api.getbible.net/v2/translations.json';
+  available_bibles = signal<AvailableBibleList[]>([]);
   bibles_per_language = signal<Map<string, ShortBible[]>>(new Map());
   download_groups = computed(() =>
     Array.from(this.bibles_per_language().entries()).map(([language, bibles]) => ({
@@ -54,13 +54,13 @@ export class SettingsPage implements AfterViewInit, OnDestroy {
     await invoke('get_local_bibles', {})
       .then((v) => {
         const bibles_string = v as string[];
-        const avalaible_list: AvailableBibleList[] = [];
+        const available_list: AvailableBibleList[] = [];
 
         bibles_string.forEach((b) => {
-          avalaible_list.push({ abbreviation: b, lang: '' });
+          available_list.push({ abbreviation: b, lang: '' });
         });
 
-        this.available_biblies.set(avalaible_list);
+        this.available_bibles.set(available_list);
       })
       .catch((e) => {
         console.error(e);
@@ -70,7 +70,7 @@ export class SettingsPage implements AfterViewInit, OnDestroy {
       .then((v) => {
         const bibles: ShortBible[] = v as unknown as ShortBible[];
 
-        this.available_biblies.update((av_bibles) => {
+        this.available_bibles.update((av_bibles) => {
           const new_list: AvailableBibleList[] = [];
 
           av_bibles.forEach((bible_abr) => {
@@ -100,15 +100,15 @@ export class SettingsPage implements AfterViewInit, OnDestroy {
   async get_available_bibles(): Promise<void> {
     this.is_loading_available.set(true);
 
-    this.http.get(this.bibles_traslations_api).subscribe({
+    this.http.get(this.bibles_translations_api).subscribe({
       next: (data) => {
         const translations: ShortBible[] = Object.values(data) as ShortBible[];
 
         const bibles_map = get_bibles_per_language(translations);
         this.bibles_per_language.set(bibles_map);
 
-        if (this.available_biblies().length != 0) {
-          this.available_biblies.update((av_bibles) => {
+        if (this.available_bibles().length != 0) {
+          this.available_bibles.update((av_bibles) => {
             const new_list: AvailableBibleList[] = [];
 
             av_bibles.forEach((bible_abr) => {
@@ -139,7 +139,7 @@ export class SettingsPage implements AfterViewInit, OnDestroy {
   }
 
   is_downloaded_bible(bible_abb: string): boolean {
-    return this.available_biblies().find((ab) => ab.abbreviation == bible_abb) != undefined;
+    return this.available_bibles().find((ab) => ab.abbreviation == bible_abb) != undefined;
   }
 
   is_downloading(bible_abbreviation: string): boolean {
@@ -244,7 +244,7 @@ export class SettingsPage implements AfterViewInit, OnDestroy {
 }
 
 function get_bibles_per_language(translations: ShortBible[]) {
-  const bibles_per_langauge: Map<string, ShortBible[]> = new Map();
+  const bibles_per_language: Map<string, ShortBible[]> = new Map();
 
   translations.forEach((t) => {
     const short_bible: ShortBible = {
@@ -254,19 +254,19 @@ function get_bibles_per_language(translations: ShortBible[]) {
       lang: t.lang,
       language: t.language,
     };
-    if (bibles_per_langauge.has(t.language)) {
-      bibles_per_langauge.get(t.language)?.push(short_bible);
+    if (bibles_per_language.has(t.language)) {
+      bibles_per_language.get(t.language)?.push(short_bible);
     } else {
-      bibles_per_langauge.set(t.language, [short_bible]);
+      bibles_per_language.set(t.language, [short_bible]);
     }
   });
 
-  const without_language = bibles_per_langauge.get('')!;
-  bibles_per_langauge.delete('');
-  bibles_per_langauge.set('Not specified', without_language);
+  const without_language = bibles_per_language.get('')!;
+  bibles_per_language.delete('');
+  bibles_per_language.set('Not specified', without_language);
 
   const tidy_map = new Map(
-    Array.from(bibles_per_langauge.entries()).sort((a, b) => {
+    Array.from(bibles_per_language.entries()).sort((a, b) => {
       return a[0].localeCompare(b[0]);
     }),
   );

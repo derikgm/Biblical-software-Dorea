@@ -38,11 +38,11 @@
         class="cursor-pointer w-full rounded border border-gray-500 dark:bg-gray-700 px-2 py-2 text-lg"
         (change)="select_bible($event.target)"
       >
-        @if (available_biblies().length === 0) {
+        @if (available_bibles().length === 0) {
         <option value="">None</option>
-        } @for (avible_bible of available_biblies(); track avible_bible.abbreviation) {
-        <option [value]="avible_bible.abbreviation">
-          {{ avible_bible.abbreviation }} ({{ avible_bible.lang }})
+        } @for (available_bible of available_bibles(); track available_bible.abbreviation) {
+        <option [value]="available_bible.abbreviation">
+          {{ available_bible.abbreviation }} ({{ available_bible.lang }})
         </option>
         }
       </select>

@@ -156,8 +156,8 @@ export class FolderServices {
   }
 
   async update_name_from_sidebar(new_title: string, is_dir: boolean) {
-    const rename = (dir: string, newDir: string): Promise<boolean> => {
-      return invoke('update_file_name', { dir, newDir })
+    const rename = (dir: string, new_dir: string): Promise<boolean> => {
+      return invoke('update_file_name', { dir, newDir: new_dir })
         .then(() => true)
         .catch((e) => {
           console.error(e);
@@ -171,13 +171,13 @@ export class FolderServices {
 
       dir_split[dir_split.length - 1] = new_title;
 
-      const newDir = dir_split.join('/');
+      const new_dir = dir_split.join('/');
 
-      const success = await rename(dir, newDir);
+      const success = await rename(dir, new_dir);
 
       if (success) {
         this.folder_selected.update((folder) => {
-          folder!.dir = newDir;
+          folder!.dir = new_dir;
           folder!.folder_name = new_title;
           return folder;
         });
@@ -186,9 +186,9 @@ export class FolderServices {
       }
     } else {
       const dir = `${this.folder_selected()?.dir ?? ''}/${this.file()?.title}.${this.file()?.extension}`;
-      const newDir = `${this.folder_selected()?.dir ?? ''}/${new_title}.${this.file()?.extension}`;
+      const new_dir = `${this.folder_selected()?.dir ?? ''}/${new_title}.${this.file()?.extension}`;
 
-      const success = await rename(dir, newDir);
+      const success = await rename(dir, new_dir);
 
       if (success) {
         this.folder_selected.update((folder) => {
@@ -209,16 +209,16 @@ export class FolderServices {
 
   async delete_folder_or_file() {
     let dir = this.folder_selected()!.dir;
-    let isDir = true;
+    let is_dir = true;
 
     if (this.file()) {
-      isDir = false;
+      is_dir = false;
       dir = `${dir}/${this.file()?.title}.${this.file()?.extension}`;
     }
 
-    await invoke('delete_note', { dir, isDir })
+    await invoke('delete_note', { dir, isDir: is_dir })
       .then(() => {
-        if (isDir) {
+        if (is_dir) {
           // Eliminar por referencia directa para no confundir carpetas con el mismo nombre.
           const folder_to_remove = this.folder_selected();
 

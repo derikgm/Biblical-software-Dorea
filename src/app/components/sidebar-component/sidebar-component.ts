@@ -41,7 +41,7 @@ export class SidebarComponent {
 
   theme_icon = computed(() => (this.theme_services.theme() ? 'dark' : 'light'));
 
-  ancor_handler(anchor: number) {
+  anchor_handler(anchor: number) {
     this.sidebar_settings_services.anchor_handler(anchor);
   }
 }

@@ -73,10 +73,10 @@ export class NotesServices {
     });
   }
 
-  async update_file_name(dir: string, newDir: string, new_title: string) {
+  async update_file_name(dir: string, new_dir: string, new_title: string) {
     invoke('update_file_name', {
       dir,
-      newDir,
+      newDir: new_dir,
     })
       .then(() => {
         this.folder_services.folder_selected.update((folder) => {

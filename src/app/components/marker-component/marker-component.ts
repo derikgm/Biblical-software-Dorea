@@ -14,5 +14,5 @@ import { heroXMark } from '@ng-icons/heroicons/outline';
   ],
 })
 export class MarkerComponent {
-  colorMark = output<number>();
+  color_mark = output<number>();
 }

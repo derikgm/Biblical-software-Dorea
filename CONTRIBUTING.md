@@ -35,6 +35,12 @@ pnpm run tauri:build
 
 - **Commits / ramas:** ramas tipo `feat/...`, `fix/...`, `docs/...`, `chore/...`; mensajes descriptivos (conventional commits si el historial lo permite).
 - **Código:** Angular 20 standalone + signals + Tailwind CSS 3; backend Tauri 2 con comandos Rust (`Result<T, String>`).
+- **Nomenclatura:**
+  - **Idioma:** identificadores siempre en **inglés**; los textos visibles van en `src-tauri/resources/*.json` (i18n).
+  - **TypeScript:** `snake_case` para variables, campos, funciones y métodos; `PascalCase` para clases, interfaces y tipos; `UPPER_SNAKE_CASE` para constantes.
+  - **Rust:** `snake_case` para funciones/variables y `PascalCase` para tipos (rustfmt).
+  - **DTO de IPC:** las claves que comparten frontend y backend conservan el nombre que serializa Rust (`font_size`, `book_number`, etc.). Al llamar `invoke`, los argumentos multi-palabra van en `camelCase` (`newDir`, `isDir`).
+  - **Archivos y selectores:** archivos en `kebab-case`; selectores de componentes/directivas con prefijo `app-`/`appX`; clases CSS en `kebab-case`.
 - **Validación antes de abrir un PR:** `pnpm run check`, `pnpm run lint`, `pnpm run format:check`, `pnpm run build` y, en el backend, `cargo check`, `cargo clippy -- -D warnings`, `cargo test --lib`.
 
 ## Documentación del proyecto

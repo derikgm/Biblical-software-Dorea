@@ -64,14 +64,14 @@ export class SearchNoteComponent {
   }
 
   handler_filter(event: KeyboardEvent) {
-    const notes_showed_lenght = this.notes().length;
+    const notes_shown_length = this.notes().length;
     const key = event.key;
 
     if (key == 'ArrowDown') {
       event.preventDefault();
 
       this.selected_item.update((v) =>
-        v == notes_showed_lenght - 1 ? notes_showed_lenght - 1 : ++v,
+        v == notes_shown_length - 1 ? notes_shown_length - 1 : ++v,
       );
       this.apply_selector(this.selected_item(), true);
     } else if (key == 'ArrowUp') {
@@ -101,11 +101,11 @@ export class SearchNoteComponent {
 
   apply_selector(current_index: number, is_up: boolean) {
     const html_note = this.html_notes.get(current_index)!.nativeElement;
-    const previus_html_note = this.html_notes.get(current_index + (is_up ? -1 : 1))?.nativeElement;
+    const previous_html_note = this.html_notes.get(current_index + (is_up ? -1 : 1))?.nativeElement;
 
     html_note.classList.add('bg-note');
 
-    if (previus_html_note) previus_html_note.classList.remove('bg-note');
+    if (previous_html_note) previous_html_note.classList.remove('bg-note');
 
     html_note.scrollIntoView({ block: 'nearest' });
   }
