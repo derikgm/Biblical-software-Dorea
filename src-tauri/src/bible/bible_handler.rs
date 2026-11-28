@@ -387,35 +387,13 @@ mod tests {
 
     #[test]
     fn valida_esquema_de_biblia() {
-        let json = r#"{
-            "translation": "Biblia de prueba",
-            "abbreviation": "TST",
-            "description": "Traducción de ejemplo para tests",
-            "lang": "es",
-            "language": "Español",
-            "direction": "LTR",
-            "encoding": "UTF-8",
-            "books": [{
-                "nr": 1,
-                "name": "Génesis",
-                "chapters": [{
-                    "chapter": 1,
-                    "name": "Capítulo 1",
-                    "verses": [{
-                        "chapter": 1,
-                        "verse": 1,
-                        "name": "Génesis 1:1",
-                        "text": "En el principio creó Dios los cielos y la tierra."
-                    }]
-                }]
-            }]
-        }"#;
+        let json = include_str!("../../tests/fixtures/bible_min.json");
 
-        let bible: Bible = serde_json::from_str(json).expect("el ejemplo mínimo debe deserializar");
+        let bible: Bible = serde_json::from_str(json).expect("el fixture mínimo debe deserializar");
 
         assert_eq!(bible.abbreviation, "TST");
         assert_eq!(bible.direction, "LTR");
-        assert_eq!(bible.books.len(), 1);
+        assert_eq!(bible.books.len(), 2);
 
         let book = &bible.books[0];
         assert_eq!(book.nr, 1);
@@ -423,13 +401,15 @@ mod tests {
 
         let chapter = &book.chapters[0];
         assert_eq!(chapter.chapter, 1);
-        assert_eq!(chapter.verses.len(), 1);
+        assert_eq!(chapter.verses.len(), 2);
 
         let verse = &chapter.verses[0];
         assert_eq!(verse.chapter, 1);
         assert_eq!(verse.verse, 1);
         assert_eq!(verse.name, "Génesis 1:1");
         assert!(verse.text.contains("En el principio"));
+
+        assert_eq!(bible.books[1].name, "Éxodo");
     }
 
     #[test]

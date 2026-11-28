@@ -30,7 +30,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 - **Sección 8 (rendimiento):** 8/8 completados.
 - **Sección 9 (seguridad):** 5/5 completados.
 - **Sección 10 (tooling/build):** 10/10 completados.
-- **Sección 11 (pruebas):** 1/3 completados.
+- **Sección 11 (pruebas):** 3/3 completados.
 - **Sección 12 (documentación):** 4/4 completados.
 
 ---
@@ -190,8 +190,8 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 ## 11. Pruebas
 
 - [x] 🟠 **No existe ni un solo test** (`*.spec.ts` = 0) ni tests de Rust. Añadidos tests unitarios de Rust para `get_clean_word`/`clean_phrase` (`bible_handler.rs`) y `validate_note_path` (`directory_handler.rs`): `cargo test --lib` → 5/5 OK. (Frontend y E2E siguen pendientes en los puntos siguientes.) ✅
-- [ ] 🟡 **Sin fixtures** para Bible/Notes.
-- [ ] 🟡 **Sin tests E2E** (Playwright/WebdriverIO con Tauri).
+- [x] 🟡 **Sin fixtures** para Bible/Notes. ✅ (fixtures Rust en `src-tauri/tests/fixtures/` y TS en `src/app/testing/fixtures/`; usados por tests de biblia, árbol de notas y specs de frontend — Lote 18).
+- [x] 🟡 **Sin tests E2E** (Playwright/WebdriverIO con Tauri). ✅ (Playwright + Firefox con mock de `window.__TAURI_INTERNALS__.invoke`; 3 smoke tests: shell/estado vacío, idioma persistente y buscador de notas — Lote 18).
 
 ---
 
@@ -257,7 +257,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 8 Rendimiento | **8/8** ✅ |
 | 9 Seguridad | **5/5** ✅ |
 | 10 Tooling/build | **10/10** ✅ |
-| 11 Pruebas | **1/3** |
+| 11 Pruebas | **3/3** ✅ |
 | 12 Documentación | **4/4** ✅ |
 | 13 Roadmap | **1/8** |
 
@@ -268,7 +268,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 ### 🔜 Pendientes que quedan (para lotes siguientes)
 - **§5:** 0 pendientes (organización cerrada).
 - **§6:** 0 pendientes (diseño cerrada).
-- **§11:** 2 pendientes (fixtures + E2E).
+- **§11:** 0 pendientes (pruebas cerradas).
 - **§13:** 7 pendientes (roadmap).
 
 ---
@@ -305,7 +305,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 8 Rendimiento | **8/8** ✅ |
 | 9 Seguridad | **5/5** ✅ |
 | 10 Tooling/build | **10/10** ✅ |
-| 11 Pruebas | **1/3** |
+| 11 Pruebas | **3/3** ✅ |
 | 12 Documentación | **4/4** ✅ |
 | 13 Roadmap | **1/8** |
 
@@ -316,7 +316,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 ### 🔜 Pendientes que quedan (para lotes siguientes)
 - **§5:** 0 pendientes (organización cerrada).
 - **§6:** 0 pendientes (diseño cerrada).
-- **§11:** 2 pendientes (fixtures + E2E).
+- **§11:** 0 pendientes (pruebas cerradas).
 - **§13:** 7 pendientes (roadmap).
 
 ---
@@ -354,14 +354,14 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 8 Rendimiento | **8/8** ✅ |
 | 9 Seguridad | **5/5** ✅ |
 | 10 Tooling/build | **10/10** ✅ |
-| 11 Pruebas | **1/3** |
+| 11 Pruebas | **3/3** ✅ |
 | 12 Documentación | **4/4** ✅ |
 | 13 Roadmap | **1/8** |
 
 ### 🔜 Pendientes que quedan (para lotes siguientes)
 - **§5:** 0 pendientes (organización cerrada).
 - **§6:** 0 pendientes (diseño cerrada).
-- **§11:** 2 pendientes (fixtures + E2E).
+- **§11:** 0 pendientes (pruebas cerradas).
 - **§13:** 7 pendientes (roadmap).
 
 ---
@@ -395,14 +395,14 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 8 Rendimiento | **8/8** ✅ |
 | 9 Seguridad | **5/5** ✅ |
 | 10 Tooling/build | **10/10** ✅ |
-| 11 Pruebas | **1/3** |
+| 11 Pruebas | **3/3** ✅ |
 | 12 Documentación | **4/4** ✅ |
 | 13 Roadmap | **1/8** |
 
 ### 🔜 Pendientes que quedan (para lotes siguientes)
 - **§5:** 0 pendientes (organización cerrada).
 - **§6:** 0 pendientes (diseño cerrada).
-- **§11:** 2 pendientes (fixtures + E2E).
+- **§11:** 0 pendientes (pruebas cerradas).
 - **§13:** 7 pendientes (roadmap).
 
 ---
@@ -437,14 +437,14 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 8 Rendimiento | **8/8** ✅ |
 | 9 Seguridad | **5/5** ✅ |
 | 10 Tooling/build | **10/10** ✅ |
-| 11 Pruebas | **1/3** |
+| 11 Pruebas | **3/3** ✅ |
 | 12 Documentación | **4/4** ✅ |
 | 13 Roadmap | **1/8** |
 
 ### 🔜 Pendientes que quedan (para lotes siguientes)
 - **§5:** 0 pendientes (organización cerrada).
 - **§6:** 0 pendientes (diseño cerrada).
-- **§11:** 2 pendientes (fixtures + E2E).
+- **§11:** 0 pendientes (pruebas cerradas).
 - **§13:** 7 pendientes (roadmap).
 
 ---
@@ -480,14 +480,14 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 8 Rendimiento | **8/8** ✅ |
 | 9 Seguridad | **5/5** ✅ |
 | 10 Tooling/build | **10/10** ✅ |
-| 11 Pruebas | **1/3** |
+| 11 Pruebas | **3/3** ✅ |
 | 12 Documentación | **4/4** ✅ |
 | 13 Roadmap | **1/8** |
 
 ### 🔜 Pendientes que quedan (para lotes siguientes)
 - **§5:** 0 pendientes (organización cerrada).
 - **§6:** 0 pendientes (diseño cerrada).
-- **§11:** 2 pendientes (fixtures + E2E).
+- **§11:** 0 pendientes (pruebas cerradas).
 - **§13:** 7 pendientes (roadmap).
 
 ---
@@ -520,14 +520,14 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 8 Rendimiento | **8/8** ✅ |
 | 9 Seguridad | **5/5** ✅ |
 | 10 Tooling/build | **10/10** ✅ |
-| 11 Pruebas | **1/3** |
+| 11 Pruebas | **3/3** ✅ |
 | 12 Documentación | **4/4** ✅ |
 | 13 Roadmap | **1/8** |
 
 ### 🔜 Pendientes que quedan (para lotes siguientes)
 - **§5:** 0 pendientes (organización cerrada).
 - **§6:** 0 pendientes (diseño cerrada).
-- **§11:** 2 pendientes (fixtures + E2E).
+- **§11:** 0 pendientes (pruebas cerradas).
 - **§13:** 7 pendientes (roadmap).
 
 ---
@@ -558,14 +558,14 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 8 Rendimiento | **8/8** ✅ |
 | 9 Seguridad | **5/5** ✅ |
 | 10 Tooling/build | **10/10** ✅ |
-| 11 Pruebas | **1/3** |
+| 11 Pruebas | **3/3** ✅ |
 | 12 Documentación | **4/4** ✅ |
 | 13 Roadmap | **1/8** |
 
 ### 🔜 Pendientes que quedan (para lotes siguientes)
 - **§5:** 0 pendientes (organización cerrada).
 - **§6:** 0 pendientes (diseño cerrada).
-- **§11:** 2 pendientes (fixtures + E2E).
+- **§11:** 0 pendientes (pruebas cerradas).
 - **§13:** 7 pendientes (roadmap).
 
 ---
@@ -596,14 +596,14 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 8 Rendimiento | **8/8** ✅ |
 | 9 Seguridad | **5/5** ✅ |
 | 10 Tooling/build | **10/10** ✅ |
-| 11 Pruebas | **1/3** |
+| 11 Pruebas | **3/3** ✅ |
 | 12 Documentación | **4/4** ✅ |
 | 13 Roadmap | **1/8** |
 
 ### 🔜 Pendientes que quedan (para lotes siguientes)
 - **§5:** 0 pendientes (organización cerrada).
 - **§6:** 0 pendientes (diseño cerrada).
-- **§11:** 2 pendientes (fixtures + E2E).
+- **§11:** 0 pendientes (pruebas cerradas).
 - **§13:** 7 pendientes (roadmap).
 
 ---
@@ -638,14 +638,14 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 8 Rendimiento | **8/8** ✅ |
 | 9 Seguridad | **5/5** ✅ |
 | 10 Tooling/build | **10/10** ✅ |
-| 11 Pruebas | **1/3** |
+| 11 Pruebas | **3/3** ✅ |
 | 12 Documentación | **4/4** ✅ |
 | 13 Roadmap | **1/8** |
 
 ### 🔜 Pendientes que quedan (para lotes siguientes)
 - **§5:** 0 pendientes (organización cerrada).
 - **§6:** 0 pendientes (diseño cerrada).
-- **§11:** 2 pendientes (fixtures + E2E).
+- **§11:** 0 pendientes (pruebas cerradas).
 - **§13:** 7 pendientes (roadmap).
 
 ---
@@ -682,13 +682,13 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 8 Rendimiento | **8/8** ✅ |
 | 9 Seguridad | **5/5** ✅ |
 | 10 Tooling/build | **10/10** ✅ |
-| 11 Pruebas | **1/3** |
+| 11 Pruebas | **3/3** ✅ |
 | 12 Documentación | **4/4** ✅ |
 | 13 Roadmap | **1/8** |
 
 ### 🔜 Pendientes que quedan (para lotes siguientes)
 - **§5:** 0 pendientes (organización cerrada).
-- **§11:** 2 pendientes (fixtures + E2E).
+- **§11:** 0 pendientes (pruebas cerradas).
 - **§13:** 7 pendientes (roadmap).
 
 ---
@@ -722,10 +722,48 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 8 Rendimiento | **8/8** ✅ |
 | 9 Seguridad | **5/5** ✅ |
 | 10 Tooling/build | **10/10** ✅ |
-| 11 Pruebas | **1/3** |
+| 11 Pruebas | **3/3** ✅ |
 | 12 Documentación | **4/4** ✅ |
 | 13 Roadmap | **1/8** |
 
 ### 🔜 Pendientes que quedan (para lotes siguientes)
-- **§11:** 2 pendientes (fixtures + E2E).
+- **§11:** 0 pendientes (pruebas cerradas).
+- **§13:** 7 pendientes (roadmap).
+
+---
+
+## ✅ Lote 18 completado — §11 cerrada (fixtures, tests unitarios y E2E)
+
+**Trabajo realizado (esta sesión):**
+
+- **Lote 18 — §11 Pruebas:**
+  1. **Fixtures deterministas:** `src-tauri/tests/fixtures/bible_min.json` y `notes_tree.json` (Rust); `src/app/testing/fixtures/bible-fixture.ts` y `notes-fixture.ts` (TypeScript).
+  2. **Tests unitarios nuevos:** helper de resaltado extraído a `src/app/helpers/highlight.ts` con `highlight.spec.ts`; `remove_folder_from_tree` exportado con `folder-services.spec.ts`; test Rust `deserializa_arbol_de_notas`; el test de esquema de Biblia ahora consume el fixture JSON.
+  3. **Karma operativo sin Chrome:** `FirefoxHeadless` con `karma-firefox-launcher`; `src/test.ts` migrado a `BrowserTestingModule`/`platformBrowserTesting` (Angular 20); `karma.conf.js` sin launchers/plugins de Chrome; `jasmine-core`/`@types/jasmine` fijados a `^5.1.0` (7.x rompe el patch de Angular 20 con `TypeError: "describe" is read-only`).
+  4. **E2E con Playwright + Firefox:** `playwright.config.ts`, `e2e/smoke.spec.ts` (3 tests) y mock de `window.__TAURI_INTERNALS__.invoke`; `save_settings` persiste en `localStorage` para probar la persistencia entre recargas.
+  5. **Bugs reales corregidos por los tests:** `select_bible_element` indefinido rompía `ngAfterViewInit` sin Biblia; `get_bibles_per_language` fallaba con el mapa vacío; se restauró `role="dialog"` + focus trap del buscador de notas (regresión del Lote 14).
+
+### ✅ Validación final (esta sesión)
+- **Frontend:** `pnpm run check` ✅ · `lint` ✅ · `format:check` ✅ · `build` ✅ (374.33 kB raw / 101.30 kB transfer) · unit **7/7** ✅ · E2E **3/3** ✅.
+- **Backend:** `cargo fmt --check` ✅ · `clippy -D warnings` ✅ · `cargo test --lib` **11/11** ✅.
+
+### 📊 Estado actual del checklist
+
+| Sección | Estado |
+|---|---|
+| 1 Críticos | **5/5** ✅ |
+| 2 Lógica | **16/16** ✅ |
+| 3 Backend Rust | **15/15** ✅ |
+| 4 Limpieza | **7/7** ✅ |
+| 5 Organización | **15/15** ✅ |
+| 6 Diseño | **15/15** ✅ |
+| 7 Accesibilidad | **6/6** ✅ |
+| 8 Rendimiento | **8/8** ✅ |
+| 9 Seguridad | **5/5** ✅ |
+| 10 Tooling/build | **10/10** ✅ |
+| 11 Pruebas | **3/3** ✅ |
+| 12 Documentación | **4/4** ✅ |
+| 13 Roadmap | **1/8** |
+
+### 🔜 Pendientes que quedan (para lotes siguientes)
 - **§13:** 7 pendientes (roadmap).

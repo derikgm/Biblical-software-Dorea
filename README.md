@@ -55,7 +55,27 @@ cd src-tauri && cargo check
 # Formato y lints de Rust
 pnpm run rust:fmt
 pnpm run rust:clippy
+
+# Tests unitarios de Rust
+cd src-tauri && cargo test --lib
 ```
+
+## Pruebas
+
+```bash
+# Tests unitarios del frontend (Karma + FirefoxHeadless)
+pnpm test
+
+# En modo vigilancia
+pnpm run test:watch
+
+# Tests E2E (Playwright + Firefox)
+pnpm run e2e
+```
+
+Requisitos de pruebas: **Firefox** instalado para Karma y el navegador de Playwright
+(`pnpm exec playwright install firefox`). Los E2E mockean la capa IPC de Tauri, así
+que no necesitan compilar el backend.
 
 ## Estructura
 

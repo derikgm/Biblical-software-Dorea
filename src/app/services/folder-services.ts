@@ -243,7 +243,7 @@ export class FolderServices {
   }
 }
 
-function remove_folder_from_tree(parent: Folder, target: Folder): boolean {
+export function remove_folder_from_tree(parent: Folder, target: Folder): boolean {
   const index = parent.folders.indexOf(target);
 
   if (index != -1) {

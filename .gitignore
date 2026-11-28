@@ -48,3 +48,9 @@ Thumbs.db
 # My
 /tauri-webview-data
 notes.txt
+
+# Playwright
+/playwright-report/
+/test-results/
+/blob-report/
+/playwright/.cache/

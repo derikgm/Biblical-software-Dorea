@@ -26,6 +26,10 @@ cargo clippy -- -D warnings
 cargo fmt --check
 cargo test --lib
 
+# Pruebas
+pnpm test              # unitarios (Karma + FirefoxHeadless)
+pnpm run e2e           # E2E (Playwright + Firefox)
+
 # App de escritorio completa
 pnpm run tauri:dev
 pnpm run tauri:build

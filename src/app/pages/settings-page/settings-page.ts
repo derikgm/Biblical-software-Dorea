@@ -93,8 +93,13 @@ export class SettingsPage implements AfterViewInit, OnDestroy {
         console.error(e);
       });
 
-    this.select_bible_element.nativeElement.value = this.gss.settings.current_bible;
-    this.language_select_element.nativeElement.value = this.lang.current_language();
+    if (this.select_bible_element) {
+      this.select_bible_element.nativeElement.value = this.gss.settings.current_bible;
+    }
+
+    if (this.language_select_element) {
+      this.language_select_element.nativeElement.value = this.lang.current_language();
+    }
   }
 
   async get_available_bibles(): Promise<void> {
@@ -261,9 +266,12 @@ function get_bibles_per_language(translations: ShortBible[]) {
     }
   });
 
-  const without_language = bibles_per_language.get('')!;
-  bibles_per_language.delete('');
-  bibles_per_language.set('Not specified', without_language);
+  const without_language = bibles_per_language.get('');
+
+  if (without_language) {
+    bibles_per_language.delete('');
+    bibles_per_language.set('Not specified', without_language);
+  }
 
   const tidy_map = new Map(
     Array.from(bibles_per_language.entries()).sort((a, b) => {

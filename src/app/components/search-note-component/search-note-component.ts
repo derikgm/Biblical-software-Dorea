@@ -14,11 +14,12 @@ import { Note } from '../../interfaces/tree-folder-interfaces';
 import { Router } from '@angular/router';
 import { SidebarSettingsServices } from '../../services/sidebar-settings-services';
 import { FocusOnCreateDirective } from '../../directives/focus-on-create.directive';
+import { FocusTrapDirective } from '../../directives/focus-trap.directive';
 import { MarkerServices } from '../../services/marker-services';
 
 @Component({
   selector: 'app-search-note',
-  imports: [FocusOnCreateDirective],
+  imports: [FocusOnCreateDirective, FocusTrapDirective],
   templateUrl: 'search-note-component.html',
 })
 export class SearchNoteComponent {

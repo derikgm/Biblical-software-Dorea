@@ -292,3 +292,23 @@ impl Default for NoteState {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::Folder;
+
+    const NOTES_TREE: &str = include_str!("../../tests/fixtures/notes_tree.json");
+
+    #[test]
+    fn deserializa_arbol_de_notas() {
+        let folder: Folder =
+            serde_json::from_str(NOTES_TREE).expect("el fixture de notas debe deserializar");
+
+        assert_eq!(folder.folder_name, "notes");
+        assert_eq!(folder.folders.len(), 1);
+        assert_eq!(folder.folders[0].folder_name, "Estudios");
+        assert_eq!(folder.files.len(), 1);
+        assert_eq!(folder.files[0].title, "nota-ejemplo");
+        assert_eq!(folder.files[0].linked_marks.len(), 1);
+    }
+}

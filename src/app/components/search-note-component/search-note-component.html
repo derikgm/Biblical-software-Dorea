@@ -6,7 +6,13 @@
     (click)="close()"
   ></button>
 
-  <div class="relative z-10 h-4/5 w-4/5 max-w-2xl min-h-0">
+  <div
+    appFocusTrap
+    role="dialog"
+    aria-modal="true"
+    aria-label="Buscar nota"
+    class="animate-dialog-in relative z-10 h-4/5 w-4/5 max-w-2xl min-h-0"
+  >
     <input
       type="text"
       #filter_input
