@@ -12,6 +12,10 @@ export class GlobalSettingsServices {
     current_chapter: 2,
     current_bible: '',
     language: 'en',
+    sidebar_open: false,
+    sidebar_size: 13,
+    notes_search_query: '',
+    shortcuts: {},
   };
 
   is_loading = signal(false);
@@ -54,4 +58,8 @@ export interface Settings {
   current_chapter: number;
   current_bible: string;
   language: string;
+  sidebar_open: boolean;
+  sidebar_size: number;
+  notes_search_query: string;
+  shortcuts: Record<string, string>;
 }

@@ -33,6 +33,23 @@
     "download": "Descargar",
     "downloaded": "Descargada",
     "language": "Idioma",
-    "language_description": "Elige el idioma de la interfaz."
+    "language_description": "Elige el idioma de la interfaz.",
+    "backup": "Copia de seguridad",
+    "backup_description": "Exporta o importa tus notas, vínculos y resaltados.",
+    "export_data": "Exportar datos",
+    "import_data": "Importar datos",
+    "backup_exported": "Copia descargada.",
+    "backup_imported": "Copia importada. Recargando…",
+    "backup_error": "No se pudo completar la operación de copia.",
+    "backup_import_confirm": "Al importar se sobrescribirán las notas con la misma ruta. ¿Continuar?"
+  },
+  "shortcuts": {
+    "title": "Atajos de teclado",
+    "toggle_note_search": "Buscar notas",
+    "save_note": "Guardar nota",
+    "hint": "Pulsa F1 para abrir o cerrar esta ayuda.",
+    "change": "Cambiar",
+    "reset": "Restablecer atajos",
+    "press_keys": "Pulsa las teclas…"
   }
 }

@@ -18,9 +18,21 @@
       #filter_input
       appFocusOnCreate
       aria-label="Filtrar notas por título"
+      (input)="filter_notes()"
       (keydown)="handler_filter($event)"
       class="w-full rounded border-2 p-1 outline outline-none dark:border-gray-400 dark:bg-gray-900 dark:text-white"
     />
+
+    <select
+      aria-label="Filtrar notas por carpeta"
+      (change)="change_folder_filter($event)"
+      class="mt-1 w-full cursor-pointer rounded border-2 p-1 outline outline-none dark:border-gray-400 dark:bg-gray-900 dark:text-white"
+    >
+      <option value="">Todas las carpetas</option>
+      @for (folder of folder_options(); track folder.dir) {
+      <option [value]="folder.dir">{{ folder.label }}</option>
+      }
+    </select>
 
     <div
       #container

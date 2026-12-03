@@ -23,6 +23,17 @@ export interface LanguageSettings {
   close: string;
   bible_empty: string;
   settings?: SettingsOptions;
+  shortcuts?: ShortcutsOptions;
+}
+
+export interface ShortcutsOptions {
+  title?: string;
+  toggle_note_search?: string;
+  save_note?: string;
+  hint?: string;
+  change?: string;
+  reset?: string;
+  press_keys?: string;
 }
 
 export interface SettingsOptions {
@@ -42,4 +53,12 @@ export interface SettingsOptions {
   downloaded?: string;
   language?: string;
   language_description?: string;
+  backup?: string;
+  backup_description?: string;
+  export_data?: string;
+  import_data?: string;
+  backup_exported?: string;
+  backup_imported?: string;
+  backup_error?: string;
+  backup_import_confirm?: string;
 }

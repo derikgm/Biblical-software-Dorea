@@ -3,6 +3,7 @@ import {
   AfterViewInit,
   Component,
   ElementRef,
+  HostListener,
   OnDestroy,
   computed,
   inject,
@@ -15,6 +16,12 @@ import { BibleServices } from '../../services/bible-services';
 import { Bible } from '../../interfaces/bible-interface';
 import { MarkerServices } from '../../services/marker-services';
 import { LanguageServices } from '../../services/language-services';
+import {
+  KeyboardShortcutsServices,
+  SHORTCUT_ACTIONS,
+  ShortcutAction,
+  combo_from_event,
+} from '../../services/keyboard-shortcuts-services';
 
 type DownloadStatus = 'idle' | 'downloading' | 'completed' | 'error' | 'cancelled';
 
@@ -41,12 +48,16 @@ export class SettingsPage implements AfterViewInit, OnDestroy {
   download_status = signal<DownloadStatus>('idle');
   downloading_abbreviation = signal<string | null>(null);
   is_loading_available = signal<boolean>(false);
+  backup_status = signal<'idle' | 'exported' | 'imported' | 'error'>('idle');
 
   http = inject(HttpClient);
   gss = inject(GlobalSettingsServices);
   bible_services = inject(BibleServices);
   marker_services = inject(MarkerServices);
   lang = inject(LanguageServices);
+  keyboard_services = inject(KeyboardShortcutsServices);
+
+  shortcut_actions = SHORTCUT_ACTIONS;
 
   private abort_controller = new AbortController();
 
@@ -241,6 +252,77 @@ export class SettingsPage implements AfterViewInit, OnDestroy {
     const downloaded_bible = JSON.parse(new TextDecoder().decode(buffer)) as Bible;
 
     await invoke('save_bible', { bible: downloaded_bible });
+  }
+
+  async export_data(): Promise<void> {
+    try {
+      const payload = (await invoke('export_data')) as string;
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+
+      link.href = url;
+      link.download = `dorea-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+
+      this.backup_status.set('exported');
+    } catch (error) {
+      console.error('Error al exportar los datos:', error);
+      this.backup_status.set('error');
+    }
+  }
+
+  async import_data(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+
+    if (!file) return;
+
+    if (!window.confirm(this.lang.data()?.settings?.backup_import_confirm ?? '')) {
+      input.value = '';
+      return;
+    }
+
+    try {
+      const payload = await file.text();
+
+      await invoke('import_data', { payload });
+
+      this.backup_status.set('imported');
+      window.location.reload();
+    } catch (error) {
+      console.error('Error al importar los datos:', error);
+      this.backup_status.set('error');
+    } finally {
+      input.value = '';
+    }
+  }
+
+  shortcut_label(action: ShortcutAction): string {
+    return this.lang.data()?.shortcuts?.[action] ?? action;
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  capture_shortcut(event: KeyboardEvent): void {
+    const action = this.keyboard_services.capturing();
+
+    if (!action) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (event.key === 'Escape') {
+      this.keyboard_services.capturing.set(null);
+      return;
+    }
+
+    const combo = combo_from_event(event);
+
+    if (!combo) return;
+
+    this.keyboard_services.set_shortcut(action, combo);
+    this.keyboard_services.capturing.set(null);
   }
 
   ngOnDestroy(): void {

@@ -1,9 +1,12 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { GlobalSettingsServices } from './global-settings-services';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SidebarSettingsServices {
+  gss = inject(GlobalSettingsServices);
+
   min_sidebar_extended_width = 8;
   click_position_init = 0;
   sidebar_extended_size_init = 0;
@@ -15,6 +18,18 @@ export class SidebarSettingsServices {
   enabled_extended_sidebar_resizing = signal<boolean>(false);
 
   current_path = signal<CurrentPath>(CurrentPath.BIBLE);
+
+  /** Restaura el estado guardado del panel lateral. */
+  init() {
+    this.extended_sidebar_open.set(this.gss.settings.sidebar_open ?? false);
+    this.sidebar_extended_size.set(this.gss.settings.sidebar_size ?? 13);
+  }
+
+  private persist() {
+    this.gss.settings.sidebar_open = this.extended_sidebar_open();
+    this.gss.settings.sidebar_size = this.sidebar_extended_size();
+    this.gss.save_settings();
+  }
 
   enabled_resizing(e: MouseEvent) {
     this.enabled_extended_sidebar_resizing.set(true);
@@ -29,6 +44,7 @@ export class SidebarSettingsServices {
 
     const stop = () => {
       this.disable_resizing();
+      this.persist();
       document.removeEventListener('mouseup', stop);
     };
 
@@ -47,6 +63,7 @@ export class SidebarSettingsServices {
     if (anchor == -1) this.extended_sidebar_open.set(false);
 
     this.current_path.set(anchor);
+    this.persist();
   }
 }
 

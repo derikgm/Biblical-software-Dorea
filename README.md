@@ -77,6 +77,20 @@ Requisitos de pruebas: **Firefox** instalado para Karma y el navegador de Playwr
 (`pnpm exec playwright install firefox`). Los E2E mockean la capa IPC de Tauri, así
 que no necesitan compilar el backend.
 
+## Atajos de teclado
+
+- `Ctrl+P`: buscar notas.
+- `Ctrl+S`: guardar la nota actual (también se autoguarda al dejar de escribir).
+- `F1`: abrir o cerrar la ayuda de atajos.
+
+Los atajos se pueden cambiar desde **Ajustes → Atajos de teclado**.
+
+## Copias de seguridad
+
+En **Ajustes → Copia de seguridad** puedes exportar notas, vínculos nota↔versículo y
+resaltados a un único JSON, o importarlos de nuevo. Al importar se sobrescriben las
+notas con la misma ruta y se conservan las demás.
+
 ## Estructura
 
 ```

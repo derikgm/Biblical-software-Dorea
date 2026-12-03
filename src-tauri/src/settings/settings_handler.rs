@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::fs;
 
 use serde::{Deserialize, Serialize};
@@ -33,6 +34,10 @@ fn default_language() -> String {
     "en".to_string()
 }
 
+fn default_sidebar_size() -> f64 {
+    13.0
+}
+
 #[derive(Deserialize, Serialize, Debug)]
 pub struct Settings {
     font_size: u32,
@@ -42,4 +47,38 @@ pub struct Settings {
     current_bible: String,
     #[serde(default = "default_language")]
     language: String,
+    #[serde(default)]
+    sidebar_open: bool,
+    #[serde(default = "default_sidebar_size")]
+    sidebar_size: f64,
+    #[serde(default)]
+    notes_search_query: String,
+    #[serde(default)]
+    shortcuts: HashMap<String, String>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Settings;
+
+    #[test]
+    fn acepta_settings_antiguos_sin_campos_de_interfaz() {
+        let json = r#"{
+            "font_size": 18,
+            "bible_form_lineal": true,
+            "current_book": 2,
+            "current_chapter": 3,
+            "current_bible": "RVR",
+            "language": "es"
+        }"#;
+
+        let settings: Settings =
+            serde_json::from_str(json).expect("debe aceptar settings antiguos");
+
+        assert_eq!(settings.font_size, 18);
+        assert!(!settings.sidebar_open);
+        assert!((settings.sidebar_size - 13.0).abs() < f64::EPSILON);
+        assert!(settings.notes_search_query.is_empty());
+        assert!(settings.shortcuts.is_empty());
+    }
 }

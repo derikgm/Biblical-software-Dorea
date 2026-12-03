@@ -29,6 +29,10 @@
           @if (this.notes_services.show_notes_searcher()) {
             <app-search-note class="absolute inset-0 z-50" />
           }
+
+          @if (keyboard_services.show_help()) {
+            <app-shortcuts-help class="absolute inset-0 z-50" />
+          }
         </div>
       </div>
     </div>

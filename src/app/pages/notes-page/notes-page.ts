@@ -4,6 +4,7 @@ import {
   ElementRef,
   HostListener,
   inject,
+  OnDestroy,
   signal,
   ViewChild,
 } from '@angular/core';
@@ -14,6 +15,7 @@ import { provideIcons, NgIcon } from '@ng-icons/core';
 import { matLinkOffOutline, matLinkOutline } from '@ng-icons/material-icons/outline';
 import { BibleServices } from '../../services/bible-services';
 import { Mark } from '../../interfaces/bible-interface';
+import { KeyboardShortcutsServices } from '../../services/keyboard-shortcuts-services';
 
 @Component({
   selector: 'app-notes-page',
@@ -26,12 +28,17 @@ import { Mark } from '../../interfaces/bible-interface';
   ],
   imports: [NgIcon],
 })
-export class NotesPage {
+export class NotesPage implements OnDestroy {
   @ViewChild('text_area') text_area!: ElementRef<HTMLTextAreaElement>;
 
   notes_services = inject(NotesServices);
   bible_services = inject(BibleServices);
   lang = inject(LanguageServices);
+  keyboard_services = inject(KeyboardShortcutsServices);
+
+  /** Retardo del autoguardado tras dejar de escribir (ms). */
+  private autosave_delay = 800;
+  private autosave_timeout: ReturnType<typeof setTimeout> | null = null;
 
   is_ready_to_save = signal(false);
   show_linked_verses = signal(true);
@@ -66,7 +73,54 @@ export class NotesPage {
   }
 
   text_area_handler() {
-    this.notes_services.current_content.set(this.text_area.nativeElement.value);
+    const content = this.text_area.nativeElement.value;
+
+    this.notes_services.current_content.set(content);
+    this.is_ready_to_save.set(content !== this.notes_services.old_content());
+
+    this.schedule_autosave();
+  }
+
+  private schedule_autosave() {
+    this.cancel_autosave();
+    this.autosave_timeout = setTimeout(() => this.save_current_note(), this.autosave_delay);
+  }
+
+  private cancel_autosave() {
+    if (this.autosave_timeout) {
+      clearTimeout(this.autosave_timeout);
+      this.autosave_timeout = null;
+    }
+  }
+
+  /** Guarda la nota actual si su contenido cambió respecto al último guardado. */
+  private save_current_note() {
+    this.cancel_autosave();
+
+    const note = this.notes_services.current_note();
+
+    if (!note.title) return;
+
+    const content = this.notes_services.current_content();
+
+    if (content === this.notes_services.old_content()) {
+      this.is_ready_to_save.set(false);
+      return;
+    }
+
+    const dir = `${this.notes_services.current_dir()}/${note.title}.${note.extension}`;
+
+    invoke('save_note', { dir, content })
+      .then(() => {
+        this.notes_services.old_content.set(content);
+        this.is_ready_to_save.set(false);
+      })
+      .catch((e) => console.error('Error al guardar la nota:', e));
+  }
+
+  ngOnDestroy() {
+    // Vuelca cualquier cambio pendiente antes de abandonar la página.
+    this.save_current_note();
   }
 
   get_quote_string(indexed_verse: Mark) {
@@ -83,26 +137,13 @@ export class NotesPage {
 
   @HostListener('keydown', ['$event'])
   save_note(event: KeyboardEvent) {
-    if (!this.is_ready_to_save()) this.is_ready_to_save.set(true);
-
-    if (event.ctrlKey && event.key === 's') {
+    if (this.keyboard_services.matches(event, 'save_note')) {
       event.preventDefault();
 
-      const current_dir = this.notes_services.current_dir();
-      const note = this.notes_services.current_note();
-      const title = note.title;
-      const extension = note.extension;
-
-      const dir = `${current_dir}/${title}.${extension}`;
       const content = this.text_area.nativeElement.value;
 
-      invoke('save_note', { dir, content })
-        .then(() => {
-          this.notes_services.old_content.set(content);
-          this.notes_services.current_content.set(content);
-          this.is_ready_to_save.set(false);
-        })
-        .catch((e) => console.error('Error al guardar la nota:', e));
+      this.notes_services.current_content.set(content);
+      this.save_current_note();
     }
   }
 }

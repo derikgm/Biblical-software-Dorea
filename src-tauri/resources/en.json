@@ -33,6 +33,23 @@
     "download": "Download",
     "downloaded": "Downloaded",
     "language": "Language",
-    "language_description": "Choose the interface language."
+    "language_description": "Choose the interface language.",
+    "backup": "Backup",
+    "backup_description": "Export or import your notes, links and highlights.",
+    "export_data": "Export data",
+    "import_data": "Import data",
+    "backup_exported": "Backup downloaded.",
+    "backup_imported": "Backup imported. Reloading…",
+    "backup_error": "Could not complete the backup operation.",
+    "backup_import_confirm": "Importing will overwrite notes with the same path. Continue?"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "toggle_note_search": "Search notes",
+    "save_note": "Save note",
+    "hint": "Press F1 to open or close this help.",
+    "change": "Change",
+    "reset": "Reset shortcuts",
+    "press_keys": "Press the keys…"
   }
 }

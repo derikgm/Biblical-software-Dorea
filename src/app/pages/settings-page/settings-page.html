@@ -22,6 +22,77 @@
     </select>
   </section>
 
+  <section class="surface-raised rounded-lg border-2 border-blue-400 p-4 space-y-3">
+    <h2 class="text-2xl font-bold">{{ lang.data()?.settings?.backup }}</h2>
+    <p class="text-base opacity-80">{{ lang.data()?.settings?.backup_description }}</p>
+
+    <div class="flex flex-wrap gap-2">
+      <button
+        type="button"
+        class="rounded-lg bg-blue-400 hover:bg-blue-500 text-white font-bold px-4 py-2"
+        (click)="export_data()"
+      >
+        {{ lang.data()?.settings?.export_data }}
+      </button>
+
+      <label
+        class="cursor-pointer rounded-lg border-2 border-blue-400 text-blue-500 dark:text-blue-400 font-bold px-4 py-2"
+      >
+        {{ lang.data()?.settings?.import_data }}
+        <input
+          type="file"
+          accept="application/json,.json"
+          class="hidden"
+          (change)="import_data($event)"
+        />
+      </label>
+    </div>
+
+    @if (backup_status() === 'exported') {
+    <p>{{ lang.data()?.settings?.backup_exported }}</p>
+    } @else if (backup_status() === 'imported') {
+    <p>{{ lang.data()?.settings?.backup_imported }}</p>
+    } @else if (backup_status() === 'error') {
+    <p>{{ lang.data()?.settings?.backup_error }}</p>
+    }
+  </section>
+
+  <section class="surface-raised rounded-lg border-2 border-blue-400 p-4 space-y-3">
+    <h2 class="text-2xl font-bold">{{ lang.data()?.shortcuts?.title }}</h2>
+
+    <ul class="space-y-2">
+      @for (action of shortcut_actions; track action) {
+      <li
+        class="flex flex-wrap items-center justify-between gap-2 rounded border border-gray-300 p-2 dark:border-gray-600"
+      >
+        <span>{{ shortcut_label(action) }}</span>
+
+        <div class="flex items-center gap-2">
+          <kbd class="rounded bg-gray-200 px-2 py-1 font-mono text-sm dark:bg-gray-700"
+            >{{ keyboard_services.shortcuts()[action] }}</kbd
+          >
+          <button
+            type="button"
+            class="rounded-lg border-2 border-blue-400 px-3 py-1 font-bold text-blue-500 dark:text-blue-400"
+            (click)="keyboard_services.capturing.set(action)"
+          >
+            {{ keyboard_services.capturing() === action ? lang.data()?.shortcuts?.press_keys :
+            lang.data()?.shortcuts?.change }}
+          </button>
+        </div>
+      </li>
+      }
+    </ul>
+
+    <button
+      type="button"
+      class="rounded-lg border-2 border-blue-400 px-4 py-2 font-bold text-blue-500 dark:text-blue-400"
+      (click)="keyboard_services.reset()"
+    >
+      {{ lang.data()?.shortcuts?.reset }}
+    </button>
+  </section>
+
   @if (bible_services.bible(); as bible) {
   <section class="surface-raised rounded-lg border-2 border-blue-400 p-4 space-y-3">
     <h2 class="text-2xl font-bold">{{ lang.data()?.settings?.current_bible }}</h2>

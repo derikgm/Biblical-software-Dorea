@@ -1,8 +1,10 @@
+mod backup;
 mod bible;
 mod helpers;
 mod notes;
 mod settings;
 
+use crate::backup::backup_handler::{export_data, import_data};
 use crate::bible::bible_handler::{
     get_all_bible, get_available_list_of_bibles, get_local_bibles, save_available_list_of_bibles,
     save_bible, search_in_bible, BibleState,
@@ -49,6 +51,8 @@ pub fn run() {
             get_available_languages,
             get_notes_folders,
             get_note,
+            export_data,
+            import_data,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

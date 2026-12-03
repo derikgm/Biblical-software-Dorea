@@ -13,6 +13,9 @@ import { SearchResultComponent } from './components/search-result-component/sear
 import { FolderOptionsComponent } from './components/folder-options-component/folder-options-component';
 import { MarkerServices } from './services/marker-services';
 import { SearchNoteComponent } from './components/search-note-component/search-note-component';
+import { SidebarSettingsServices } from './services/sidebar-settings-services';
+import { KeyboardShortcutsServices } from './services/keyboard-shortcuts-services';
+import { ShortcutsHelpComponent } from './components/shortcuts-help-component/shortcuts-help-component';
 
 @Component({
   selector: 'app-root',
@@ -24,6 +27,7 @@ import { SearchNoteComponent } from './components/search-note-component/search-n
     SearchResultComponent,
     FolderOptionsComponent,
     SearchNoteComponent,
+    ShortcutsHelpComponent,
   ],
   templateUrl: './app.component.html',
 })
@@ -35,11 +39,16 @@ export class AppComponent implements AfterViewInit {
   font_settings_services = inject(FontSettingsServices);
   marker_services = inject(MarkerServices);
   language_services = inject(LanguageServices);
+  sidebar_settings_services = inject(SidebarSettingsServices);
+  keyboard_services = inject(KeyboardShortcutsServices);
 
   async ngAfterViewInit() {
     this.global_settings_services.is_loading_the_app.set(true);
 
     await this.global_settings_services.init();
+
+    this.sidebar_settings_services.init();
+    this.keyboard_services.init();
 
     await Promise.all([
       this.bible_services.init(),
@@ -55,18 +64,14 @@ export class AppComponent implements AfterViewInit {
     this.global_settings_services.is_loading_the_app.set(false);
 
     window.addEventListener('keydown', (event) => {
-      if (event.ctrlKey) {
-        switch (event.key) {
-          case 'p':
-          case 'P': {
-            event.preventDefault();
-            this.notes_services.show_notes_searcher.update((v) => !v);
-            break;
-          }
-          default: {
-            break;
-          }
-        }
+      if (this.keyboard_services.capturing()) return;
+
+      if (this.keyboard_services.matches(event, 'toggle_note_search')) {
+        event.preventDefault();
+        this.notes_services.show_notes_searcher.update((v) => !v);
+      } else if (event.key === 'F1') {
+        event.preventDefault();
+        this.keyboard_services.toggle_help();
       }
     });
   }

@@ -4,5 +4,9 @@
   "current_book": 0,
   "current_chapter": 1,
   "current_bible": "",
-  "language": "en"
+  "language": "en",
+  "sidebar_open": false,
+  "sidebar_size": 13,
+  "notes_search_query": "",
+  "shortcuts": {}
 }
