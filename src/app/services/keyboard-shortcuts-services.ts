@@ -1,15 +1,22 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { GlobalSettingsServices } from './global-settings-services';
 
-export type ShortcutAction = 'toggle_note_search' | 'save_note';
+export type ShortcutAction = 'toggle_note_search' | 'save_note' | 'undo' | 'redo';
 
 /** Atajos por defecto, en formato `Modificador+Tecla`. */
 export const DEFAULT_SHORTCUTS: Record<ShortcutAction, string> = {
   toggle_note_search: 'Ctrl+P',
   save_note: 'Ctrl+S',
+  undo: 'Ctrl+Z',
+  redo: 'Ctrl+Shift+Z',
 };
 
-export const SHORTCUT_ACTIONS: ShortcutAction[] = ['toggle_note_search', 'save_note'];
+export const SHORTCUT_ACTIONS: ShortcutAction[] = [
+  'toggle_note_search',
+  'save_note',
+  'undo',
+  'redo',
+];
 
 /** Construye la combinación de un evento de teclado (p. ej. `Ctrl+Shift+P`). */
 export function combo_from_event(event: KeyboardEvent): string {

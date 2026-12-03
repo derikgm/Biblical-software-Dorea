@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Folder, Note } from '../interfaces/tree-folder-interfaces';
 import { invoke } from '@tauri-apps/api/core';
 import { FolderServices } from './folder-services';
+import { NoteHistoryService } from './note-history-service';
 
 @Injectable({
   providedIn: 'root',
@@ -22,16 +23,20 @@ export class NotesServices {
   show_notes_searcher = signal(false);
   is_from_link_note = signal<boolean>(false);
 
+  history_services = inject(NoteHistoryService);
+
   open_file(note: Note, folder: Folder | undefined) {
     const dir = note.dir;
 
     invoke('get_note', { dir })
       .then((v) => {
-        this.current_content.set(v as string);
-        this.old_content.set(v as string);
+        const content = v as string;
+        this.current_content.set(content);
+        this.old_content.set(content);
         this.current_dir.set(folder?.dir ?? '');
 
         this.current_note.set(note);
+        this.history_services.reset(content);
       })
       .catch(() => {
         console.error('No se pudo abrir la nota:', dir);

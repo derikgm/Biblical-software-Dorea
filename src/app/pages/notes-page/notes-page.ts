@@ -13,9 +13,11 @@ import { invoke } from '@tauri-apps/api/core';
 import { NotesServices } from '../../services/notes-services';
 import { provideIcons, NgIcon } from '@ng-icons/core';
 import { matLinkOffOutline, matLinkOutline } from '@ng-icons/material-icons/outline';
+import { heroArrowUturnLeft, heroArrowUturnRight } from '@ng-icons/heroicons/outline';
 import { BibleServices } from '../../services/bible-services';
 import { Mark } from '../../interfaces/bible-interface';
 import { KeyboardShortcutsServices } from '../../services/keyboard-shortcuts-services';
+import { NoteHistoryService } from '../../services/note-history-service';
 
 @Component({
   selector: 'app-notes-page',
@@ -24,6 +26,8 @@ import { KeyboardShortcutsServices } from '../../services/keyboard-shortcuts-ser
     provideIcons({
       verses: matLinkOutline,
       nonVerses: matLinkOffOutline,
+      arrowUturnLeft: heroArrowUturnLeft,
+      arrowUturnRight: heroArrowUturnRight,
     }),
   ],
   imports: [NgIcon],
@@ -35,6 +39,7 @@ export class NotesPage implements OnDestroy {
   bible_services = inject(BibleServices);
   lang = inject(LanguageServices);
   keyboard_services = inject(KeyboardShortcutsServices);
+  history_services = inject(NoteHistoryService);
 
   /** Retardo del autoguardado tras dejar de escribir (ms). */
   private autosave_delay = 800;
@@ -77,6 +82,7 @@ export class NotesPage implements OnDestroy {
 
     this.notes_services.current_content.set(content);
     this.is_ready_to_save.set(content !== this.notes_services.old_content());
+    this.history_services.record(content);
 
     this.schedule_autosave();
   }
@@ -136,14 +142,41 @@ export class NotesPage implements OnDestroy {
   }
 
   @HostListener('keydown', ['$event'])
-  save_note(event: KeyboardEvent) {
-    if (this.keyboard_services.matches(event, 'save_note')) {
+  handle_shortcuts(event: KeyboardEvent) {
+    const services = this.keyboard_services;
+    if (services.matches(event, 'save_note')) {
       event.preventDefault();
 
       const content = this.text_area.nativeElement.value;
 
       this.notes_services.current_content.set(content);
       this.save_current_note();
+    } else if (services.matches(event, 'undo')) {
+      event.preventDefault();
+      this.undo();
+    } else if (services.matches(event, 'redo')) {
+      event.preventDefault();
+      this.redo();
     }
+  }
+
+  undo() {
+    const prev = this.history_services.undo();
+    if (prev != null) {
+      this.apply_content(prev);
+    }
+  }
+
+  redo() {
+    const next = this.history_services.redo();
+    if (next != null) {
+      this.apply_content(next);
+    }
+  }
+
+  private apply_content(content: string) {
+    this.text_area.nativeElement.value = content;
+    this.notes_services.current_content.set(content);
+    this.is_ready_to_save.set(content !== this.notes_services.old_content());
   }
 }

@@ -22,6 +22,26 @@
       (change)="update_title($event)"
       [value]="notes_services.current_note().title"
     />
+    <div class="flex items-center gap-1 px-2">
+      <button
+        type="button"
+        (click)="undo()"
+        [disabled]="!history_services.can_undo()"
+        class="p-1 cursor-pointer rounded hover:bg-gray-200 dark:hover:bg-gray-600 disabled:opacity-40 disabled:cursor-not-allowed"
+        aria-label="Deshacer"
+      >
+        <ng-icon name="arrowUturnLeft" class="text-xl" />
+      </button>
+      <button
+        type="button"
+        (click)="redo()"
+        [disabled]="!history_services.can_redo()"
+        class="p-1 cursor-pointer rounded hover:bg-gray-200 dark:hover:bg-gray-600 disabled:opacity-40 disabled:cursor-not-allowed"
+        aria-label="Rehacer"
+      >
+        <ng-icon name="arrowUturnRight" class="text-xl" />
+      </button>
+    </div>
   </div>
 
   <textarea

@@ -300,7 +300,7 @@ export class SettingsPage implements AfterViewInit, OnDestroy {
   }
 
   shortcut_label(action: ShortcutAction): string {
-    return this.lang.data()?.shortcuts?.[action] ?? action;
+    return (this.lang.data()?.shortcuts as Record<string, string> | undefined)?.[action] ?? action;
   }
 
   @HostListener('document:keydown', ['$event'])

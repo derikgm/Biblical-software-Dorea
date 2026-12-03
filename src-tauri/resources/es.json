@@ -50,6 +50,8 @@
     "hint": "Pulsa F1 para abrir o cerrar esta ayuda.",
     "change": "Cambiar",
     "reset": "Restablecer atajos",
-    "press_keys": "Pulsa las teclas…"
+    "press_keys": "Pulsa las teclas…",
+    "undo": "Deshacer",
+    "redo": "Rehacer"
   }
 }

@@ -30,6 +30,8 @@ export interface ShortcutsOptions {
   title?: string;
   toggle_note_search?: string;
   save_note?: string;
+  undo?: string;
+  redo?: string;
   hint?: string;
   change?: string;
   reset?: string;

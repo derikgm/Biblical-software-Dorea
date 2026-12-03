@@ -50,6 +50,8 @@
     "hint": "Press F1 to open or close this help.",
     "change": "Change",
     "reset": "Reset shortcuts",
-    "press_keys": "Press the keys…"
+    "press_keys": "Press the keys…",
+    "undo": "Undo",
+    "redo": "Redo"
   }
 }
