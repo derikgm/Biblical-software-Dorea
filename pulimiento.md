@@ -208,12 +208,22 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 
 - [ ] 🟡 Migrar a **zoneless change detection** y `ChangeDetectionStrategy.OnPush`.
 - [ ] 🟡 Persistir tamaño/estado del sidebar y del buscador.
-- [ ] 🟡 Autoguardado de notas (debounce) además de Ctrl+S.
-- [ ] 🟡 Búsqueda de notas más robusta (insensible a mayúsculas/acentos, filtro por carpeta).
-- [x] 🟡 Multi-idioma real (selector + carga de `xx.json`). ✅ (`Settings.language` persistido, `get_language` por código, `get_available_languages`, selector `English`/`Español` en Ajustes y `src-tauri/resources/es.json` — Lote 15).
-- [ ] 🟢 Atajos de teclado configurables y panel de ayuda.
-- [ ] 🟢 Exportar/importar notas y marcas.
+- [x] 🟡 Autoguardado de notas (debounce) además de Ctrl+S. ✅
+- [x] 🟡 Búsqueda de notas más robusta (insensible a mayúsculas/acentos, filtro por carpeta). ✅
+- [x] 🟡 Multi-idioma real (selector + carga de `xx.json`). ✅
+- [x] 🟢 Atajos de teclado configurables y panel de ayuda. ✅
+- [x] 🟢 Exportar/importar notas y marcas. ✅
 - [ ] 🟢 Actualizaciones automáticas (Tauri updater) y firma de la app.
+
+---
+
+## 14. Refactorización, optimización y buenas prácticas (Rama `feature/chapter-by-chapter-view`)
+
+- [ ] 🟠 **Vista de lectura capítulo por capítulo:** Reestructurar la página principal (`main-page`) para navegar y mostrar un único capítulo a la vez (viajando de capítulo en capítulo) en lugar de renderizar todo el libro completo de golpe, mejorando drásticamente el rendimiento con libros grandes y evitando problemas de redimensionado del DOM.
+- [ ] 🟡 **Tipado estricto sin `any` ni `unknown` en casts de IPC:** Reemplazar las aserciones de tipo sueltas por interfaces tipadas estrictas al invocar comandos Tauri.
+- [ ] 🟡 **Estrategia `ChangeDetectionStrategy.OnPush` en componentes principales:** Consolidar el uso de `OnPush` en todos los componentes para optimizar los ciclos de detección de cambios de Angular.
+- [ ] 🟡 **Gestión de errores y reintentos en llamadas IPC:** Envolver las llamadas a Tauri en servicios con manejo centralizado de errores y reintentos transparentes.
+- [ ] 🟡 **Eliminación de efectos secundarios en constructores:** Asegurar que la inicialización pesada o asíncrona ocurra exclusivamente en `ngOnInit` o mediante flujos reactivos, manteniendo los constructores limpios.
 
 ---
 

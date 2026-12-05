@@ -8,6 +8,7 @@ export class GlobalSettingsServices {
   settings: Settings = {
     font_size: 16,
     bible_form_lineal: false,
+    view_mode: 'chapter', // 'full' | 'chapter'
     current_book: 1,
     current_chapter: 2,
     current_bible: '',
@@ -54,6 +55,7 @@ export class GlobalSettingsServices {
 export interface Settings {
   font_size: number;
   bible_form_lineal: boolean;
+  view_mode: 'full' | 'chapter';
   current_book: number;
   current_chapter: number;
   current_bible: string;

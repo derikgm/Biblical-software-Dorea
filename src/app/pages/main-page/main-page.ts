@@ -11,6 +11,7 @@ import {
   signal,
   ViewChild,
   ViewChildren,
+  computed,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FontSettingsServices } from '../../services/font-settings-services';
@@ -63,9 +64,34 @@ export class MainPage implements OnInit, AfterViewInit, OnDestroy {
 
   current_book = this.bible_services.current_book;
 
+  /** Current view mode: 'full' (entire book) or 'chapter' (single chapter) */
+  view_mode = computed(() => this.gss.settings.view_mode);
+
+  /** Current chapter data for chapter-by-chapter view */
+  current_chapter_data = computed(() => {
+    const book = this.current_book();
+    const chapter_num = this.bible_services.current_chapter();
+    if (!book || !book.chapters || chapter_num < 1 || chapter_num > book.chapters.length) {
+      return undefined;
+    }
+    return book.chapters[chapter_num - 1];
+  });
+
+  /** Total chapters in current book */
+  total_chapters = computed(() => this.current_book()?.chapters.length ?? 0);
+
+  /** Whether we can go to previous chapter */
+  can_go_previous = computed(() => this.bible_services.current_chapter() > 1);
+
+  /** Whether we can go to next chapter */
+  can_go_next = computed(() => this.bible_services.current_chapter() < this.total_chapters());
+
   destroy_ref = inject(DestroyRef);
 
   private on_resize = (event: Event) => {
+    // Only handle resize in full book view mode
+    if (this.view_mode() !== 'full') return;
+
     event.preventDefault();
 
     const current_chapter = this.current_chapter;
@@ -100,7 +126,13 @@ export class MainPage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    window.addEventListener('resize', this.on_resize);
+    // Only add resize listener for full book view
+    if (this.view_mode() === 'full') {
+      window.addEventListener('resize', this.on_resize);
+    }
+
+    // Re-subscribe when view_mode changes
+    // Note: we don't reactively add/remove listener here, it's handled by the view_mode check in on_resize
 
     this.bible_services.select_verse_to_move$
       .pipe(takeUntilDestroyed(this.destroy_ref))
@@ -171,7 +203,32 @@ export class MainPage implements OnInit, AfterViewInit, OnDestroy {
       });
   }
 
+  /** Navigate to previous chapter */
+  go_to_previous_chapter(): void {
+    if (!this.can_go_previous()) return;
+    const book_nr = this.bible_services.current_book()?.nr ?? 1;
+    const new_chapter = this.bible_services.current_chapter() - 1;
+    this.bible_services.move_to_chapter(book_nr, new_chapter);
+  }
+
+  /** Navigate to next chapter */
+  go_to_next_chapter(): void {
+    if (!this.can_go_next()) return;
+    const book_nr = this.bible_services.current_book()?.nr ?? 1;
+    const new_chapter = this.bible_services.current_chapter() + 1;
+    this.bible_services.move_to_chapter(book_nr, new_chapter);
+  }
+
+  /** Navigate to a specific chapter number */
+  go_to_chapter(chapter_number: number): void {
+    if (chapter_number < 1 || chapter_number > this.total_chapters()) return;
+    const book_nr = this.bible_services.current_book()?.nr ?? 1;
+    this.bible_services.move_to_chapter(book_nr, chapter_number);
+  }
+
   handler_chapter_visibility(chapter: number, visible: boolean) {
+    // Only used in full book view mode
+    if (this.view_mode() !== 'full') return;
     if (this.scrolling) return;
 
     if (!visible) {
@@ -236,7 +293,7 @@ export class MainPage implements OnInit, AfterViewInit, OnDestroy {
   @HostListener('wheel', ['$event'])
   changeFontSize(event: WheelEvent) {
     if (event.ctrlKey) {
-      event.preventDefault(); // Por si acaso...
+      event.preventDefault();
       this.font_settings_services.changeSize(event.deltaY > 0 ? false : true);
     }
   }
@@ -377,8 +434,16 @@ export class MainPage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   apply_marks() {
+    // In chapter view mode, we only have chapter index 0
+    const get_chapter = (chapter: number) => {
+      if (this.view_mode() === 'chapter') {
+        return this.div_chapter.get(0)?.nativeElement;
+      }
+      return this.div_chapter.get(chapter)?.nativeElement;
+    };
+
     this.bible_render.apply_marks(
-      (chapter: number) => this.div_chapter.get(chapter)?.nativeElement,
+      get_chapter,
       (event: MouseEvent, mark_index: number, mark_book: number) =>
         this.show_mark_options(event, mark_index, mark_book),
     );

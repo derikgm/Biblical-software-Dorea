@@ -41,7 +41,11 @@
     "backup_exported": "Copia descargada.",
     "backup_imported": "Copia importada. Recargando…",
     "backup_error": "No se pudo completar la operación de copia.",
-    "backup_import_confirm": "Al importar se sobrescribirán las notas con la misma ruta. ¿Continuar?"
+    "backup_import_confirm": "Al importar se sobrescribirán las notas con la misma ruta. ¿Continuar?",
+    "view_mode": "Modo de vista",
+    "view_mode_description": "Elige cómo se muestra el texto bíblico.",
+    "view_mode_full": "Libro completo",
+    "view_mode_chapter": "Capítulo por capítulo"
   },
   "shortcuts": {
     "title": "Atajos de teclado",

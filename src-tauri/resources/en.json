@@ -41,7 +41,11 @@
     "backup_exported": "Backup downloaded.",
     "backup_imported": "Backup imported. Reloading…",
     "backup_error": "Could not complete the backup operation.",
-    "backup_import_confirm": "Importing will overwrite notes with the same path. Continue?"
+    "backup_import_confirm": "Importing will overwrite notes with the same path. Continue?",
+    "view_mode": "View mode",
+    "view_mode_description": "Choose how the biblical text is displayed.",
+    "view_mode_full": "Full book",
+    "view_mode_chapter": "Chapter by chapter"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",

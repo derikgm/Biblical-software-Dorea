@@ -5,6 +5,22 @@
   </header>
 
   <section class="surface-raised rounded-lg border-2 border-blue-400 p-4 space-y-3">
+    <h2 class="text-2xl font-bold">{{ lang.data()?.settings?.view_mode }}</h2>
+    <p class="text-base opacity-80">{{ lang.data()?.settings?.view_mode_description }}</p>
+
+    <select
+      id="view-mode-select"
+      class="cursor-pointer w-full rounded border border-gray-500 dark:bg-gray-700 px-2 py-2 text-lg"
+      [attr.aria-label]="lang.data()?.settings?.view_mode"
+      [value]="gss.settings.view_mode"
+      (change)="change_view_mode($event.target)"
+    >
+      <option value="full">{{ lang.data()?.settings?.view_mode_full }}</option>
+      <option value="chapter">{{ lang.data()?.settings?.view_mode_chapter }}</option>
+    </select>
+  </section>
+
+  <section class="surface-raised rounded-lg border-2 border-blue-400 p-4 space-y-3">
     <h2 class="text-2xl font-bold">{{ lang.data()?.settings?.language }}</h2>
     <p class="text-base opacity-80">{{ lang.data()?.settings?.language_description }}</p>
 

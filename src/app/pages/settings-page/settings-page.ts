@@ -165,6 +165,15 @@ export class SettingsPage implements AfterViewInit, OnDestroy {
     );
   }
 
+  async change_view_mode(select_target: EventTarget | null): Promise<void> {
+    const select = select_target as HTMLSelectElement;
+
+    if (!select.value) return;
+
+    this.gss.settings.view_mode = select.value as 'full' | 'chapter';
+    await this.gss.save_settings();
+  }
+
   async select_language(select_target: EventTarget | null): Promise<void> {
     const select = select_target as HTMLSelectElement;
 

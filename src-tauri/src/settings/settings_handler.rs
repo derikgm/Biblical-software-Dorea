@@ -38,10 +38,16 @@ fn default_sidebar_size() -> f64 {
     13.0
 }
 
+fn default_view_mode() -> String {
+    "chapter".to_string()
+}
+
 #[derive(Deserialize, Serialize, Debug)]
 pub struct Settings {
     font_size: u32,
     bible_form_lineal: bool,
+    #[serde(default = "default_view_mode")]
+    view_mode: String,
     current_book: u32,
     current_chapter: u32,
     current_bible: String,

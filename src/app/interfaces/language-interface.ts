@@ -63,4 +63,8 @@ export interface SettingsOptions {
   backup_imported?: string;
   backup_error?: string;
   backup_import_confirm?: string;
+  view_mode?: string;
+  view_mode_description?: string;
+  view_mode_full?: string;
+  view_mode_chapter?: string;
 }
