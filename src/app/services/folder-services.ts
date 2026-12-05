@@ -1,11 +1,13 @@
-import { Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { Folder, Note } from '../interfaces/tree-folder-interfaces';
-import { invoke } from '@tauri-apps/api/core';
+import { IpcService } from './ipc.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class FolderServices {
+  private readonly ipc = inject(IpcService);
+
   // Folder signals
   show_file_and_folder_options = signal<boolean>(false);
   is_from_extended_sidebar = signal<boolean>(false);
@@ -26,7 +28,7 @@ export class FolderServices {
   notes_array = signal<Note[]>([]);
 
   async init() {
-    const result = await invoke<Folder>('get_notes_folders', {});
+    const result = await this.ipc.invokeSafe<Folder>('get_notes_folders', {});
     this.folder_root.set(result);
     set_notes_array(this.folder_root()!, this.notes_array());
   }
@@ -111,27 +113,28 @@ export class FolderServices {
   async create_new_folder(folder_name: string) {
     const dir = this.folder_selected()?.dir;
 
-    await invoke('create_new_folder', { dir, folder: folder_name })
-      .then((res) => {
-        const new_folder: string = res as string;
-
-        this.folder_to_create.update((folder) => {
-          if (!folder) return null;
-
-          folder.folder_name = new_folder;
-          folder.dir = dir + '/' + new_folder;
-          folder.folders = [];
-          folder.files = [];
-
-          return folder;
-        });
-
-        this.folder_to_create.set(null);
-      })
-      .catch((e) => {
-        console.error('Error al crear la carpeta:', e);
-        this.finish_to_create();
+    try {
+      const res = await this.ipc.invokeSafe<string>('create_new_folder', {
+        dir,
+        folder: folder_name,
       });
+
+      this.folder_to_create.update((folder) => {
+        if (!folder) return null;
+
+        folder.folder_name = res;
+        folder.dir = dir + '/' + res;
+        folder.folders = [];
+        folder.files = [];
+
+        return folder;
+      });
+
+      this.folder_to_create.set(null);
+    } catch (e) {
+      console.error('Error al crear la carpeta:', e);
+      this.finish_to_create();
+    }
 
     this.close_folder_option();
   }
@@ -150,12 +153,12 @@ export class FolderServices {
     this.folder_to_rename.set(null);
   }
 
-  async update_name_from_sidebar(new_title: string, is_dir: boolean) {
-    async function rename(dir: string, new_dir: string): Promise<boolean> {
-      const result = await invoke<boolean>('update_file_name', { dir, newDir: new_dir });
-      return result;
-    }
+  private async rename(dir: string, new_dir: string): Promise<boolean> {
+    const result = await this.ipc.invokeSafe<boolean>('update_file_name', { dir, newDir: new_dir });
+    return result;
+  }
 
+  async update_name_from_sidebar(new_title: string, is_dir: boolean) {
     if (is_dir) {
       const dir = `${this.folder_selected()?.dir ?? ''}`;
       const dir_split = dir.split('/');
@@ -164,7 +167,7 @@ export class FolderServices {
 
       const new_dir = dir_split.join('/');
 
-      const success = await rename(dir, new_dir);
+      const success = await this.rename(dir, new_dir);
 
       if (success) {
         this.folder_selected.update((folder) => {
@@ -179,7 +182,7 @@ export class FolderServices {
       const dir = `${this.folder_selected()?.dir ?? ''}/${this.file()?.title}.${this.file()?.extension}`;
       const new_dir = `${this.folder_selected()?.dir ?? ''}/${new_title}.${this.file()?.extension}`;
 
-      const success = await rename(dir, new_dir);
+      const success = await this.rename(dir, new_dir);
 
       if (success) {
         this.folder_selected.update((folder) => {
@@ -207,29 +210,29 @@ export class FolderServices {
       dir = `${dir}/${this.file()?.title}.${this.file()?.extension}`;
     }
 
-    await invoke<void>('delete_note', { dir, isDir: is_dir })
-      .then(() => {
-        if (is_dir) {
-          // Eliminar por referencia directa para no confundir carpetas con el mismo nombre.
-          const folder_to_remove = this.folder_selected();
+    try {
+      await this.ipc.invokeSafe<void>('delete_note', { dir, isDir: is_dir });
 
-          if (folder_to_remove && this.folder_root()) {
-            remove_folder_from_tree(this.folder_root()!, folder_to_remove);
-          }
-        } else {
-          const parent_folder = this.folder_selected();
-          const note_to_remove = this.file();
+      if (is_dir) {
+        // Eliminar por referencia directa para no confundir carpetas con el mismo nombre.
+        const folder_to_remove = this.folder_selected();
 
-          if (parent_folder && note_to_remove) {
-            const index = parent_folder.files.indexOf(note_to_remove);
-
-            if (index != -1) parent_folder.files.splice(index, 1);
-          }
+        if (folder_to_remove && this.folder_root()) {
+          remove_folder_from_tree(this.folder_root()!, folder_to_remove);
         }
-      })
-      .catch((e) => {
-        console.error(e);
-      });
+      } else {
+        const parent_folder = this.folder_selected();
+        const note_to_remove = this.file();
+
+        if (parent_folder && note_to_remove) {
+          const index = parent_folder.files.indexOf(note_to_remove);
+
+          if (index != -1) parent_folder.files.splice(index, 1);
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
     this.close_folder_option();
   }
 }

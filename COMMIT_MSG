@@ -1,0 +1,8 @@
+Implement notification component, centralized IPC error handling, refactor services to use IpcService
+- Added NotificationComponent and service
+- Created IpcService with invokeSafe, invokeWithSuccess, invokeSilent
+- Updated various services to use IpcService instead of direct invoke
+- Updated GlobalSettings, Language, and Folder services accordingly
+- Integrated notification component into App template
+- Cleaned up unused imports and types
+- Build and lint succeeded

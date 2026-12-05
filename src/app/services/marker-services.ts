@@ -1,13 +1,15 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { Mark } from '../interfaces/bible-interface';
 import { Note } from '../interfaces/tree-folder-interfaces';
-import { invoke } from '@tauri-apps/api/core';
 import { BibleServices } from './bible-services';
+import { IpcService } from './ipc.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class MarkerServices {
+  private readonly ipc = inject(IpcService);
+
   marks = signal<Map<number, Mark[]>>(new Map());
   bible_services = inject(BibleServices);
 
@@ -17,7 +19,7 @@ export class MarkerServices {
     const bible = this.bible_services.bible()?.abbreviation;
     if (bible == '' || !bible) return;
 
-    const marks_result = await invoke<Mark[]>('get_marks', { bible });
+    const marks_result = await this.ipc.invokeSafe<Mark[]>('get_marks', { bible });
     const marks = marks_result;
     const new_marks = new Map<number, Mark[]>();
 
@@ -65,7 +67,10 @@ export class MarkerServices {
     )
       return;
 
-    await invoke<void>('save_mark', { mark, bible: this.bible_services.bible()?.abbreviation });
+    await this.ipc.invokeSafe<void>('save_mark', {
+      mark,
+      bible: this.bible_services.bible()?.abbreviation,
+    });
 
     const new_marks = new Map(marks);
     const existing = new_marks.get(mark.book);
@@ -80,6 +85,6 @@ export class MarkerServices {
   }
 
   async save_linked_mark(note: Note) {
-    await invoke<void>('save_linked_mark', { note });
+    await this.ipc.invokeSafe<void>('save_linked_mark', { note });
   }
 }

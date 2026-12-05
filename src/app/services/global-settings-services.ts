@@ -1,10 +1,12 @@
-import { Injectable, signal } from '@angular/core';
-import { invoke } from '@tauri-apps/api/core';
+import { inject, Injectable, signal } from '@angular/core';
+import { IpcService } from './ipc.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class GlobalSettingsServices {
+  private readonly ipc = inject(IpcService);
+
   settings: Settings = {
     font_size: 16,
     bible_form_lineal: false,
@@ -23,13 +25,13 @@ export class GlobalSettingsServices {
   is_loading_the_app = signal(false);
 
   async init() {
-    const result = await invoke<Settings>('get_settings');
+    const result = await this.ipc.invokeSafe<Settings>('get_settings');
     this.settings = result;
   }
 
   async save_settings() {
     try {
-      await invoke('save_settings', { settings: this.settings });
+      await this.ipc.invokeSafe<void>('save_settings', { settings: this.settings });
     } catch (e) {
       console.error(e);
     }

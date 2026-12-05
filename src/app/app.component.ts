@@ -15,7 +15,9 @@ import { MarkerServices } from './services/marker-services';
 import { SearchNoteComponent } from './components/search-note-component/search-note-component';
 import { SidebarSettingsServices } from './services/sidebar-settings-services';
 import { KeyboardShortcutsServices } from './services/keyboard-shortcuts-services';
+import { NotificationService } from './services/notification.service';
 import { ShortcutsHelpComponent } from './components/shortcuts-help-component/shortcuts-help-component';
+import { NotificationComponent } from './components/notification/notification.component';
 
 @Component({
   selector: 'app-root',
@@ -28,6 +30,7 @@ import { ShortcutsHelpComponent } from './components/shortcuts-help-component/sh
     FolderOptionsComponent,
     SearchNoteComponent,
     ShortcutsHelpComponent,
+    NotificationComponent,
   ],
   templateUrl: './app.component.html',
 })
@@ -41,6 +44,7 @@ export class AppComponent implements AfterViewInit {
   language_services = inject(LanguageServices);
   sidebar_settings_services = inject(SidebarSettingsServices);
   keyboard_services = inject(KeyboardShortcutsServices);
+  notification_service = inject(NotificationService);
 
   async ngAfterViewInit() {
     this.global_settings_services.is_loading_the_app.set(true);

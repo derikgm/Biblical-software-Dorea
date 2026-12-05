@@ -1,7 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { Bible, Book, IndexedVerse } from '../interfaces/bible-interface';
-import { invoke } from '@tauri-apps/api/core';
 import { GlobalSettingsServices } from './global-settings-services';
+import { IpcService } from './ipc.service';
 import { Subject } from 'rxjs';
 
 @Injectable({
@@ -22,6 +22,7 @@ export class BibleServices {
   private chapter_moved = new Subject<string>();
   select_chapter_to_move$ = this.chapter_moved.asObservable();
 
+  private readonly ipc = inject(IpcService);
   gss = inject(GlobalSettingsServices);
 
   async init() {
@@ -58,7 +59,9 @@ export class BibleServices {
 
   async search_in_bible(search: string) {
     try {
-      const result = await invoke<IndexedVerse[] | null>('search_in_bible', { search });
+      const result = await this.ipc.invokeSafe<IndexedVerse[] | null>('search_in_bible', {
+        search,
+      });
       const words_in_search = search.split(' ').filter((w) => w.trim() !== '');
 
       this.string_to_search.set(words_in_search);
@@ -70,7 +73,7 @@ export class BibleServices {
   }
 
   async get_bible(bible_abb: string) {
-    const result = await invoke<Bible>('get_all_bible', { bible: bible_abb });
+    const result = await this.ipc.invokeSafe<Bible>('get_all_bible', { bible: bible_abb });
     this.bible.set(result);
   }
 

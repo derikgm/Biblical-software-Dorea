@@ -1,13 +1,15 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Folder, Note } from '../interfaces/tree-folder-interfaces';
-import { invoke } from '@tauri-apps/api/core';
 import { FolderServices } from './folder-services';
 import { NoteHistoryService } from './note-history-service';
+import { IpcService } from './ipc.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class NotesServices {
+  private readonly ipc = inject(IpcService);
+
   folder_services = inject(FolderServices);
 
   // notes signals
@@ -28,8 +30,7 @@ export class NotesServices {
   async open_file(note: Note, folder: Folder | undefined) {
     const dir = note.dir;
 
-    const result = await invoke<string>('get_note', { dir });
-    const content = result;
+    const content = await this.ipc.invokeSafe<string>('get_note', { dir });
     this.current_content.set(content);
     this.old_content.set(content);
     this.current_dir.set(folder?.dir ?? '');
@@ -44,12 +45,11 @@ export class NotesServices {
 
     const dir = this.folder_services.folder_selected()?.dir;
 
-    const result = await invoke<Note>('create_new_note', {
+    const new_note = await this.ipc.invokeSafe<Note>('create_new_note', {
       dir,
       title: file_name,
       extension: 'txt',
     });
-    const new_note = result;
 
     if (this.folder_services.file_to_create()) {
       this.folder_services.file_to_create.update((n) => {
@@ -77,7 +77,7 @@ export class NotesServices {
   }
 
   async update_file_name(dir: string, new_dir: string, new_title: string) {
-    const result = await invoke<boolean>('update_file_name', { dir, newDir: new_dir });
+    const result = await this.ipc.invokeSafe<boolean>('update_file_name', { dir, newDir: new_dir });
 
     if (result) {
       this.folder_services.folder_selected.update((folder) => {

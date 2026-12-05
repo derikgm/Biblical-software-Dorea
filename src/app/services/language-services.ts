@@ -1,7 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { LanguageOption, LanguageSettings } from '../interfaces/language-interface';
-import { invoke } from '@tauri-apps/api/core';
 import { GlobalSettingsServices } from './global-settings-services';
+import { IpcService } from './ipc.service';
 
 const DEFAULT_LANGUAGE = 'en';
 
@@ -10,6 +10,7 @@ const DEFAULT_LANGUAGE = 'en';
 })
 export class LanguageServices {
   private gss = inject(GlobalSettingsServices);
+  private readonly ipc = inject(IpcService);
 
   data = signal<LanguageSettings | undefined>(undefined);
   current_language = signal<string>(DEFAULT_LANGUAGE);
@@ -42,8 +43,8 @@ export class LanguageServices {
 
   private async load_available_languages() {
     try {
-      const languages = await invoke('get_available_languages');
-      this.available_languages.set(languages as LanguageOption[]);
+      const languages = await this.ipc.invokeSafe<LanguageOption[]>('get_available_languages');
+      this.available_languages.set(languages);
     } catch (e) {
       console.error(e);
       this.available_languages.set([{ code: DEFAULT_LANGUAGE, name: 'English' }]);
@@ -52,8 +53,10 @@ export class LanguageServices {
 
   private async load_language(code: string): Promise<boolean> {
     try {
-      const language = await invoke('get_language', { language: code });
-      this.data.set(language as LanguageSettings);
+      const language = await this.ipc.invokeSafe<LanguageSettings>('get_language', {
+        language: code,
+      });
+      this.data.set(language);
       this.current_language.set(code);
       return true;
     } catch (e) {
