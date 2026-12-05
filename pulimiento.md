@@ -219,7 +219,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 
 ## 14. Refactorización, optimización y buenas prácticas (Rama `feature/chapter-by-chapter-view`)
 
-- [ ] 🟠 **Vista de lectura capítulo por capítulo:** Reestructurar la página principal (`main-page`) para navegar y mostrar un único capítulo a la vez (viajando de capítulo en capítulo) en lugar de renderizar todo el libro completo de golpe, mejorando drásticamente el rendimiento con libros grandes y evitando problemas de redimensionado del DOM.
+- [x] 🟠 **Vista de lectura capítulo por capítulo:** Reestructurar la página principal (`main-page`) para navegar y mostrar un único capítulo a la vez (viajando de capítulo en capítulo) en lugar de renderizar todo el libro completo de golpe, mejorando drásticamente el rendimiento con libros grandes y evitando problemas de redimensionado del DOM. ✅
 - [ ] 🟡 **Tipado estricto sin `any` ni `unknown` en casts de IPC:** Reemplazar las aserciones de tipo sueltas por interfaces tipadas estrictas al invocar comandos Tauri.
 - [ ] 🟡 **Estrategia `ChangeDetectionStrategy.OnPush` en componentes principales:** Consolidar el uso de `OnPush` en todos los componentes para optimizar los ciclos de detección de cambios de Angular.
 - [ ] 🟡 **Gestión de errores y reintentos en llamadas IPC:** Envolver las llamadas a Tauri en servicios con manejo centralizado de errores y reintentos transparentes.
