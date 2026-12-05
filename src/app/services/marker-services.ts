@@ -1,8 +1,8 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { Mark } from '../interfaces/bible-interface';
+import { Note } from '../interfaces/tree-folder-interfaces';
 import { invoke } from '@tauri-apps/api/core';
 import { BibleServices } from './bible-services';
-import { Note } from '../interfaces/tree-folder-interfaces';
 
 @Injectable({
   providedIn: 'root',
@@ -17,23 +17,18 @@ export class MarkerServices {
     const bible = this.bible_services.bible()?.abbreviation;
     if (bible == '' || !bible) return;
 
-    await invoke('get_marks', { bible })
-      .then((v) => {
-        const marks = v as unknown as Mark[];
-        const new_marks = new Map<number, Mark[]>();
+    const marks_result = await invoke<Mark[]>('get_marks', { bible });
+    const marks = marks_result;
+    const new_marks = new Map<number, Mark[]>();
 
-        marks.forEach((m) => {
-          const existing = new_marks.get(m.book);
+    marks.forEach((m) => {
+      const existing = new_marks.get(m.book);
 
-          if (existing) existing.push(m);
-          else new_marks.set(m.book, [m]);
-        });
+      if (existing) existing.push(m);
+      else new_marks.set(m.book, [m]);
+    });
 
-        this.marks.set(new_marks);
-      })
-      .catch((e) => {
-        console.error(e);
-      });
+    this.marks.set(new_marks);
   }
 
   async save_mark(
@@ -70,17 +65,13 @@ export class MarkerServices {
     )
       return;
 
-    invoke('save_mark', { mark, bible: this.bible_services.bible()?.abbreviation })
-      .then(() => {
-        const new_marks = new Map(marks);
-        const existing = new_marks.get(mark.book);
+    await invoke<void>('save_mark', { mark, bible: this.bible_services.bible()?.abbreviation });
 
-        new_marks.set(mark.book, existing ? [...existing, mark] : [mark]);
-        this.marks.set(new_marks);
-      })
-      .catch((e) => {
-        console.error(e);
-      });
+    const new_marks = new Map(marks);
+    const existing = new_marks.get(mark.book);
+
+    new_marks.set(mark.book, existing ? [...existing, mark] : [mark]);
+    this.marks.set(new_marks);
   }
 
   set_current_mark(book: number, index: number) {
@@ -89,8 +80,6 @@ export class MarkerServices {
   }
 
   async save_linked_mark(note: Note) {
-    invoke('save_linked_mark', { note }).catch((e) => {
-      console.error('Error: ', e);
-    });
+    await invoke<void>('save_linked_mark', { note });
   }
 }

@@ -70,13 +70,8 @@ export class BibleServices {
   }
 
   async get_bible(bible_abb: string) {
-    await invoke('get_all_bible', { bible: bible_abb })
-      .then((bible) => {
-        this.bible.set(bible as unknown as Bible);
-      })
-      .catch((e) => {
-        console.error(e);
-      });
+    const result = await invoke<Bible>('get_all_bible', { bible: bible_abb });
+    this.bible.set(result);
   }
 
   async select_bible(bible_abb: string) {

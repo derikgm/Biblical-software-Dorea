@@ -25,84 +25,77 @@ export class NotesServices {
 
   history_services = inject(NoteHistoryService);
 
-  open_file(note: Note, folder: Folder | undefined) {
+  async open_file(note: Note, folder: Folder | undefined) {
     const dir = note.dir;
 
-    invoke('get_note', { dir })
-      .then((v) => {
-        const content = v as string;
-        this.current_content.set(content);
-        this.old_content.set(content);
-        this.current_dir.set(folder?.dir ?? '');
+    const result = await invoke<string>('get_note', { dir });
+    const content = result;
+    this.current_content.set(content);
+    this.old_content.set(content);
+    this.current_dir.set(folder?.dir ?? '');
 
-        this.current_note.set(note);
-        this.history_services.reset(content);
-      })
-      .catch(() => {
-        console.error('No se pudo abrir la nota:', dir);
-      });
+    this.current_note.set(note);
+    this.history_services.reset(content);
   }
 
-  create_new_note(file_name: string) {
+  async create_new_note(file_name: string) {
     if (!this.folder_services.folder_selected())
       this.folder_services.folder_selected.set(this.folder_services.folder_root()!);
 
     const dir = this.folder_services.folder_selected()?.dir;
 
-    invoke<Note>('create_new_note', { dir, title: file_name, extension: 'txt' }).then((res) => {
-      const new_note = res;
-
-      if (this.folder_services.file_to_create()) {
-        this.folder_services.file_to_create.update((n) => {
-          n!.title = new_note.title;
-          n!.extension = new_note.extension;
-          n!.dir = new_note.dir;
-
-          return n;
-        });
-      } else {
-        this.folder_services.folder_root()?.files.push(new_note);
-      }
-
-      this.folder_services.notes_array.update((map) => {
-        map.push(new_note);
-        return map;
-      });
-
-      this.current_content.set('');
-      this.old_content.set('');
-      this.current_note.set(new_note);
-      this.current_dir.set(dir ?? '');
-      this.folder_services.file_to_create.set(null);
-      this.folder_services.close_folder_option();
+    const result = await invoke<Note>('create_new_note', {
+      dir,
+      title: file_name,
+      extension: 'txt',
     });
+    const new_note = result;
+
+    if (this.folder_services.file_to_create()) {
+      this.folder_services.file_to_create.update((n) => {
+        n!.title = new_note.title;
+        n!.extension = new_note.extension;
+        n!.dir = new_note.dir;
+
+        return n;
+      });
+    } else {
+      this.folder_services.folder_root()?.files.push(new_note);
+    }
+
+    this.folder_services.notes_array.update((map) => {
+      map.push(new_note);
+      return map;
+    });
+
+    this.current_content.set('');
+    this.old_content.set('');
+    this.current_note.set(new_note);
+    this.current_dir.set(dir ?? '');
+    this.folder_services.file_to_create.set(null);
+    this.folder_services.close_folder_option();
   }
 
   async update_file_name(dir: string, new_dir: string, new_title: string) {
-    invoke('update_file_name', {
-      dir,
-      newDir: new_dir,
-    })
-      .then(() => {
-        this.folder_services.folder_selected.update((folder) => {
-          folder?.files.forEach((f) => {
-            if (f.title == this.current_note().title) {
-              f.title = new_title;
-              return;
-            }
-          });
+    const result = await invoke<boolean>('update_file_name', { dir, newDir: new_dir });
 
-          return folder;
+    if (result) {
+      this.folder_services.folder_selected.update((folder) => {
+        folder?.files.forEach((f) => {
+          if (f.title == this.current_note().title) {
+            f.title = new_title;
+            return;
+          }
         });
 
-        this.current_note.update((note) => {
-          note.title = new_title;
-          return note;
-        });
-      })
-      .catch((e) => {
-        console.error(e);
+        return folder;
       });
+
+      this.current_note.update((note) => {
+        note.title = new_title;
+        return note;
+      });
+    }
   }
 
   link_note() {

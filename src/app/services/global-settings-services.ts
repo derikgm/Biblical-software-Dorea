@@ -23,13 +23,8 @@ export class GlobalSettingsServices {
   is_loading_the_app = signal(false);
 
   async init() {
-    await invoke('get_settings')
-      .then((v) => {
-        this.settings = v as Settings;
-      })
-      .catch((e) => {
-        console.error(e);
-      });
+    const result = await invoke<Settings>('get_settings');
+    this.settings = result;
   }
 
   async save_settings() {

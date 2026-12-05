@@ -26,14 +26,9 @@ export class FolderServices {
   notes_array = signal<Note[]>([]);
 
   async init() {
-    await invoke<Folder>('get_notes_folders', {})
-      .then((v) => {
-        this.folder_root.set(v);
-        set_notes_array(this.folder_root()!, this.notes_array());
-      })
-      .catch((e) => {
-        console.error(e);
-      });
+    const result = await invoke<Folder>('get_notes_folders', {});
+    this.folder_root.set(result);
+    set_notes_array(this.folder_root()!, this.notes_array());
   }
 
   show_folder_option(
@@ -156,14 +151,10 @@ export class FolderServices {
   }
 
   async update_name_from_sidebar(new_title: string, is_dir: boolean) {
-    const rename = (dir: string, new_dir: string): Promise<boolean> => {
-      return invoke('update_file_name', { dir, newDir: new_dir })
-        .then(() => true)
-        .catch((e) => {
-          console.error(e);
-          return false;
-        });
-    };
+    async function rename(dir: string, new_dir: string): Promise<boolean> {
+      const result = await invoke<boolean>('update_file_name', { dir, newDir: new_dir });
+      return result;
+    }
 
     if (is_dir) {
       const dir = `${this.folder_selected()?.dir ?? ''}`;
@@ -216,7 +207,7 @@ export class FolderServices {
       dir = `${dir}/${this.file()?.title}.${this.file()?.extension}`;
     }
 
-    await invoke('delete_note', { dir, isDir: is_dir })
+    await invoke<void>('delete_note', { dir, isDir: is_dir })
       .then(() => {
         if (is_dir) {
           // Eliminar por referencia directa para no confundir carpetas con el mismo nombre.
