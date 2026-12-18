@@ -9,7 +9,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { LanguageServices } from '../../services/language-services';
-import { invoke } from '@tauri-apps/api/core';
+import { IpcService } from '../../services/ipc.service';
 import { NotesServices } from '../../services/notes-services';
 import { provideIcons, NgIcon } from '@ng-icons/core';
 import { matLinkOffOutline, matLinkOutline } from '@ng-icons/material-icons/outline';
@@ -37,6 +37,7 @@ export class NotesPage implements OnDestroy {
 
   notes_services = inject(NotesServices);
   bible_services = inject(BibleServices);
+  ipc = inject(IpcService);
   lang = inject(LanguageServices);
   keyboard_services = inject(KeyboardShortcutsServices);
   history_services = inject(NoteHistoryService);
@@ -116,7 +117,8 @@ export class NotesPage implements OnDestroy {
 
     const dir = `${this.notes_services.current_dir()}/${note.title}.${note.extension}`;
 
-    invoke('save_note', { dir, content })
+    this.ipc
+      .invokeSafe('save_note', { dir, content })
       .then(() => {
         this.notes_services.old_content.set(content);
         this.is_ready_to_save.set(false);

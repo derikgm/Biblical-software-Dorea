@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewInit, Component, inject, ChangeDetectionStrategy, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SidebarComponent } from './components/sidebar-component/sidebar-component';
 import { TopbarComponent } from './components/topbar-component/topbar-component';
@@ -16,6 +16,7 @@ import { SearchNoteComponent } from './components/search-note-component/search-n
 import { SidebarSettingsServices } from './services/sidebar-settings-services';
 import { KeyboardShortcutsServices } from './services/keyboard-shortcuts-services';
 import { NotificationService } from './services/notification.service';
+import { ThemeServices } from './services/theme-services';
 import { ShortcutsHelpComponent } from './components/shortcuts-help-component/shortcuts-help-component';
 import { NotificationComponent } from './components/notification/notification.component';
 
@@ -35,8 +36,9 @@ import { NotificationComponent } from './components/notification/notification.co
   templateUrl: './app.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AppComponent implements AfterViewInit {
+export class AppComponent implements OnInit, AfterViewInit {
   bible_services = inject(BibleServices);
+  theme_services = inject(ThemeServices);
   folder_services = inject(FolderServices);
   notes_services = inject(NotesServices);
   global_settings_services = inject(GlobalSettingsServices);
@@ -46,6 +48,12 @@ export class AppComponent implements AfterViewInit {
   sidebar_settings_services = inject(SidebarSettingsServices);
   keyboard_services = inject(KeyboardShortcutsServices);
   notification_service = inject(NotificationService);
+
+  ngOnInit() {
+    // Tema antes de la primera renderización; los servicios no hacen
+    // trabajo en sus constructores (§14.5).
+    this.theme_services.init();
+  }
 
   async ngAfterViewInit() {
     this.global_settings_services.is_loading_the_app.set(true);

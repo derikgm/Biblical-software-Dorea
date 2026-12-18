@@ -11,7 +11,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { GlobalSettingsServices } from '../../services/global-settings-services';
-import { invoke } from '@tauri-apps/api/core';
+import { IpcService } from '../../services/ipc.service';
 import { BibleServices } from '../../services/bible-services';
 import { Bible } from '../../interfaces/bible-interface';
 import { MarkerServices } from '../../services/marker-services';
@@ -52,6 +52,7 @@ export class SettingsPage implements AfterViewInit, OnDestroy {
 
   http = inject(HttpClient);
   gss = inject(GlobalSettingsServices);
+  ipc = inject(IpcService);
   bible_services = inject(BibleServices);
   marker_services = inject(MarkerServices);
   lang = inject(LanguageServices);
@@ -62,9 +63,9 @@ export class SettingsPage implements AfterViewInit, OnDestroy {
   private abort_controller = new AbortController();
 
   async ngAfterViewInit(): Promise<void> {
-    await invoke('get_local_bibles', {})
-      .then((v) => {
-        const bibles_string = v as string[];
+    await this.ipc
+      .invokeSafe<string[]>('get_local_bibles')
+      .then((bibles_string) => {
         const available_list: AvailableBibleList[] = [];
 
         bibles_string.forEach((b) => {
@@ -77,10 +78,9 @@ export class SettingsPage implements AfterViewInit, OnDestroy {
         console.error(e);
       });
 
-    await invoke('get_available_list_of_bibles')
-      .then((v) => {
-        const bibles: ShortBible[] = v as unknown as ShortBible[];
-
+    await this.ipc
+      .invokeSafe<ShortBible[]>('get_available_list_of_bibles')
+      .then((bibles) => {
         this.available_bibles.update((av_bibles) => {
           const new_list: AvailableBibleList[] = [];
 
@@ -141,9 +141,11 @@ export class SettingsPage implements AfterViewInit, OnDestroy {
           });
         }
 
-        invoke('save_available_list_of_bibles', { bibles: translations }).catch((e) => {
-          console.error(e);
-        });
+        this.ipc
+          .invokeSafe('save_available_list_of_bibles', { bibles: translations })
+          .catch((e) => {
+            console.error(e);
+          });
       },
       error: (err) => {
         console.error(err);
@@ -260,12 +262,12 @@ export class SettingsPage implements AfterViewInit, OnDestroy {
 
     const downloaded_bible = JSON.parse(new TextDecoder().decode(buffer)) as Bible;
 
-    await invoke('save_bible', { bible: downloaded_bible });
+    await this.ipc.invokeSafe('save_bible', { bible: downloaded_bible });
   }
 
   async export_data(): Promise<void> {
     try {
-      const payload = (await invoke('export_data')) as string;
+      const payload = await this.ipc.invokeSafe<string>('export_data');
       const blob = new Blob([payload], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -296,7 +298,7 @@ export class SettingsPage implements AfterViewInit, OnDestroy {
     try {
       const payload = await file.text();
 
-      await invoke('import_data', { payload });
+      await this.ipc.invokeSafe('import_data', { payload });
 
       this.backup_status.set('imported');
       window.location.reload();
