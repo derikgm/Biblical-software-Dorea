@@ -113,4 +113,4 @@ src-tauri/                Backend Tauri/Rust
 
 ## Estado del proyecto
 
-Proyecto en desarrollo temprano. Pendientes conocidos y hoja de ruta en [`pulimiento.md`](./pulimiento.md).
+Las 14 secciones de [`pulimiento.md`](./pulimiento.md) están cerradas (hoja de ruta de pulimiento completada; el Tauri updater se descartó). Decisiones, lotes y validaciones quedan registrados allí.

@@ -35,7 +35,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 - **Sección 11 (pruebas):** 3/3 completados.
 - **Sección 12 (documentación):** 4/4 completados.
 - **Sección 13 (roadmap):** 7/7 completados (el Tauri updater se descartó — sección cerrada).
-- **Sección 14 (refactor rama):** 3/5 completados.
+- **Sección 14 (refactor rama):** 5/5 completados (sección cerrada).
 
 ---
 
@@ -226,8 +226,8 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 - [x] 🟠 **Vista de lectura capítulo por capítulo:** Reestructurar la página principal (`main-page`) para navegar y mostrar un único capítulo a la vez (viajando de capítulo en capítulo) en lugar de renderizar todo el libro completo de golpe, mejorando drásticamente el rendimiento con libros grandes y evitando problemas de redimensionado del DOM. ✅
 - [x] 🟡 **Tipado estricto sin `any` ni `unknown` en casts de IPC:** Reemplazar las aserciones de tipo sueltas por interfaces tipadas estrictas al invocar comandos Tauri. ✅
 - [x] 🟡 **Estrategia `ChangeDetectionStrategy.OnPush` en componentes principales:** Consolidar el uso de `OnPush` en todos los componentes para optimizar los ciclos de detección de cambios de Angular. ✅ **Decidido: no procede extenderlo** (análisis en Lote 19). Con zoneless la detección ya es por signals/eventos; la ganancia sobre 17 componentes pequeños es marginal y el código usa mutaciones in-place que no notifican (p. ej. `folder-services.ts:173`, `notes-services.ts:66`) y hoy se pintan porque un co-write de otra señal dispara el tick en componentes Default — con OnPush serían bugs silenciosos. Si algún día se quiere: primero `.set()` con referencias nuevas, luego OnPush como lote dedicado. Se mantiene `OnPush` en `AppComponent` (probado, E2E en verde).
-- [ ] 🟡 **Gestión de errores y reintentos en llamadas IPC:** Envolver las llamadas a Tauri en servicios con manejo centralizado de errores y reintentos transparentes. (Progreso: los 6 servicios usan `IpcService` con manejo centralizado + auto-notificación; quedan 7 llamadas directas a `invoke` en `settings-page` y `notes-page` con manejo local. Reintentos descartados: el IPC es local, solo la descarga de Biblias es remota.)
-- [ ] 🟡 **Eliminación de efectos secundarios en constructores:** Asegurar que la inicialización pesada o asíncrona ocurra exclusivamente en `ngOnInit` o mediante flujos reactivos, manteniendo los constructores limpios.
+- [x] 🟡 **Gestión de errores y reintentos en llamadas IPC:** Envolver las llamadas a Tauri en servicios con manejo centralizado de errores y reintentos transparentes. ✅ (todas las llamadas pasan por `IpcService`: 6 servicios + `settings-page` + `notes-page`; ya no queda ningún `invoke` directo fuera de `ipc.service.ts`, y se eliminaron los casts `as string[]`/`as unknown as` al tipar con los genéricos de `invokeSafe`. Reintentos descartados: el IPC es local, solo la descarga de Biblias es remota.)
+- [x] 🟡 **Eliminación de efectos secundarios en constructores:** Asegurar que la inicialización pesada o asíncrona ocurra exclusivamente en `ngOnInit` o mediante flujos reactivos, manteniendo los constructores limpios. ✅ (el único constructor del código era el de `ThemeServices`: ahora no tiene — lee `localStorage` y aplica la clase `dark` en `init()`, llamado desde `ngOnInit` de `AppComponent` antes de la primera renderización, siguiendo el patrón del resto de servicios. `changeTheme` también se limpió: updaters de señal puros, con los efectos (DOM + `localStorage`) fuera del `update()`. El resto de accesos a `document`/`window` están en métodos y observadores, no en constructores.)
 
 ---
 
@@ -825,8 +825,43 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 11 Pruebas | **3/3** ✅ |
 | 12 Documentación | **4/4** ✅ |
 | 13 Roadmap | **7/7** ✅ (cerrada; updater descartado) |
-| 14 Refactor rama | **3/5** |
+| 14 Refactor rama | **5/5** ✅ (cerrada) |
 
 ### 🔜 Pendientes que quedan (para lotes siguientes)
 - **§13:** 0 pendientes — sección cerrada (el Tauri updater se descartó: no se usará a medio plazo).
-- **§14:** 2 pendientes (7 llamadas IPC directas en páginas; constructores).
+- **§14:** 0 pendientes — sección cerrada.
+
+---
+
+## ✅ Lote 20 completado — §14 cerrada (IPC en páginas + constructores limpios)
+
+**Trabajo realizado (desde el Lote 19):**
+
+- **§14.4 — IPC centralizado completado:** `settings-page` (6 llamadas: `get_local_bibles`, `get_available_list_of_bibles`, `save_available_list_of_bibles`, `save_bible`, `export_data`, `import_data`) y `notes-page` (`save_note`) migradas a `IpcService.invokeSafe`; eliminados sus imports de `@tauri-apps/api/core` y los casts `as string[]` / `as unknown as ShortBible[]` (tipado con los genéricos de `invokeSafe`). Verificado por grep: el único `invoke` directo del frontend es `ipc.service.ts`.
+- **§14.5 — Constructores limpios:** `ThemeServices` ya no tiene constructor — `init()` lee `localStorage` y aplica la clase `dark`, llamado desde `ngOnInit` de `AppComponent` antes de la primera renderización (mismo patrón que el resto de servicios). `changeTheme` con updaters de señal puros: los efectos (DOM + `localStorage`) ocurren fuera de `update()`. Barrido del código: ese era el único constructor; el resto de accesos a `document`/`window` viven en métodos y observadores.
+
+### ✅ Validación final (esta sesión)
+- **Frontend:** `npm run format` ✅ · `check` ✅ · `lint` ✅ · `build` ✅ · unit **16/16** ✅ · e2e **3/3** ✅.
+- **Backend:** sin cambios → **14/14** ✅.
+
+### 📊 Estado actual del checklist
+
+| Sección | Estado |
+|---|---|
+| 1 Críticos | **5/5** ✅ |
+| 2 Lógica | **16/16** ✅ |
+| 3 Backend Rust | **15/15** ✅ |
+| 4 Limpieza | **7/7** ✅ |
+| 5 Organización | **15/15** ✅ |
+| 6 Diseño | **15/15** ✅ |
+| 7 Accesibilidad | **6/6** ✅ |
+| 8 Rendimiento | **8/8** ✅ |
+| 9 Seguridad | **5/5** ✅ |
+| 10 Tooling/build | **10/10** ✅ |
+| 11 Pruebas | **3/3** ✅ |
+| 12 Documentación | **4/4** ✅ |
+| 13 Roadmap | **7/7** ✅ (cerrada; updater descartado) |
+| 14 Refactor rama | **5/5** ✅ (cerrada) |
+
+### 🔜 Pendientes que quedan
+- **Ninguno:** §1–14 completadas. Hoja de ruta de pulimiento **cerrada** (§13 y §14 cerradas en Lotes 19–20; el Tauri updater se descartó).
