@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, inject } from '@angular/core';
+import { AfterViewInit, Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SidebarComponent } from './components/sidebar-component/sidebar-component';
 import { TopbarComponent } from './components/topbar-component/topbar-component';
@@ -33,6 +33,7 @@ import { NotificationComponent } from './components/notification/notification.co
     NotificationComponent,
   ],
   templateUrl: './app.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppComponent implements AfterViewInit {
   bible_services = inject(BibleServices);
