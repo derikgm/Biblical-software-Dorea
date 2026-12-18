@@ -35,7 +35,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 - **Sección 11 (pruebas):** 3/3 completados.
 - **Sección 12 (documentación):** 4/4 completados.
 - **Sección 13 (roadmap):** 6/8 completados.
-- **Sección 14 (refactor rama):** 2/5 completados.
+- **Sección 14 (refactor rama):** 3/5 completados.
 
 ---
 
@@ -210,7 +210,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 
 ## 13. Mejoras opcionales / roadmap
 
-- [x] 🟡 Migrar a **zoneless change detection** y `ChangeDetectionStrategy.OnPush`. ✅ (`provideZonelessChangeDetection()` en `app.config.ts`; `OnPush` en `AppComponent` — la extensión al resto de componentes queda en §14.3).
+- [x] 🟡 Migrar a **zoneless change detection** y `ChangeDetectionStrategy.OnPush`. ✅ (`provideZonelessChangeDetection()` en `app.config.ts`; `OnPush` en `AppComponent`; extensión al resto de componentes descartada — ver §14.3).
 - [ ] 🟡 Persistir tamaño/estado del sidebar y del buscador.
 - [x] 🟡 Autoguardado de notas (debounce) además de Ctrl+S. ✅
 - [x] 🟡 Búsqueda de notas más robusta (insensible a mayúsculas/acentos, filtro por carpeta). ✅
@@ -225,7 +225,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 
 - [x] 🟠 **Vista de lectura capítulo por capítulo:** Reestructurar la página principal (`main-page`) para navegar y mostrar un único capítulo a la vez (viajando de capítulo en capítulo) en lugar de renderizar todo el libro completo de golpe, mejorando drásticamente el rendimiento con libros grandes y evitando problemas de redimensionado del DOM. ✅
 - [x] 🟡 **Tipado estricto sin `any` ni `unknown` en casts de IPC:** Reemplazar las aserciones de tipo sueltas por interfaces tipadas estrictas al invocar comandos Tauri. ✅
-- [ ] 🟡 **Estrategia `ChangeDetectionStrategy.OnPush` en componentes principales:** Consolidar el uso de `OnPush` en todos los componentes para optimizar los ciclos de detección de cambios de Angular. (Parcial: aplicado solo en `AppComponent`; quedan ~18 componentes. Pendiente de analizar si merece la pena — ver Lote 19.)
+- [x] 🟡 **Estrategia `ChangeDetectionStrategy.OnPush` en componentes principales:** Consolidar el uso de `OnPush` en todos los componentes para optimizar los ciclos de detección de cambios de Angular. ✅ **Decidido: no procede extenderlo** (análisis en Lote 19). Con zoneless la detección ya es por signals/eventos; la ganancia sobre 17 componentes pequeños es marginal y el código usa mutaciones in-place que no notifican (p. ej. `folder-services.ts:173`, `notes-services.ts:66`) y hoy se pintan porque un co-write de otra señal dispara el tick en componentes Default — con OnPush serían bugs silenciosos. Si algún día se quiere: primero `.set()` con referencias nuevas, luego OnPush como lote dedicado. Se mantiene `OnPush` en `AppComponent` (probado, E2E en verde).
 - [ ] 🟡 **Gestión de errores y reintentos en llamadas IPC:** Envolver las llamadas a Tauri en servicios con manejo centralizado de errores y reintentos transparentes. (Progreso: los 6 servicios usan `IpcService` con manejo centralizado + auto-notificación; quedan 7 llamadas directas a `invoke` en `settings-page` y `notes-page` con manejo local. Reintentos descartados: el IPC es local, solo la descarga de Biblias es remota.)
 - [ ] 🟡 **Eliminación de efectos secundarios en constructores:** Asegurar que la inicialización pesada o asíncrona ocurra exclusivamente en `ngOnInit` o mediante flujos reactivos, manteniendo los constructores limpios.
 
@@ -800,7 +800,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 **Decisiones tomadas:**
 
 - **Reintentos en IPC descartados:** los comandos Tauri son locales; el único flujo remoto es la descarga de Biblias, que ya maneja sus errores.
-- **OnPush no se generaliza a ciegas:** §14.3 queda pendiente de análisis (riesgo de romper componentes con estado mutable imperativo; con zoneless la detección ya es por signals).
+- **OnPush no se generaliza (decisión cerrada en §14.3):** análisis sobre el código real — las plantillas enlazan solo signals/inputs/constantes (sin campos mutables peligrosos), pero sí hay mutaciones in-place que no notifican (`folder-services.ts:173`, `notes-services.ts:66`) y hoy se pintan porque un co-write de otra señal dispara el tick en componentes Default; con OnPush serían bugs silenciosos. Con zoneless la ganancia restante es marginal. Se mantiene `OnPush` solo en `AppComponent`.
 
 ### ✅ Validación final (esta sesión)
 - **Frontend:** `pnpm run check` ✅ · `lint` ✅ · `format:check` ✅ · `build` ✅ (395.99 kB raw / 106.13 kB transfer) · unit **16/16** ✅ · e2e **3/3** ✅.
@@ -823,8 +823,8 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 11 Pruebas | **3/3** ✅ |
 | 12 Documentación | **4/4** ✅ |
 | 13 Roadmap | **6/8** |
-| 14 Refactor rama | **2/5** |
+| 14 Refactor rama | **3/5** |
 
 ### 🔜 Pendientes que quedan (para lotes siguientes)
 - **§13:** 2 pendientes (persistir sidebar/buscador; Tauri updater).
-- **§14:** 3 pendientes (OnPush en componentes —analizar primero—; 7 llamadas IPC directas en páginas; constructores).
+- **§14:** 2 pendientes (7 llamadas IPC directas en páginas; constructores).
