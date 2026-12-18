@@ -6,7 +6,7 @@ export default defineConfig({
   fullyParallel: true,
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:1420',
+    baseURL: 'http://localhost:1440',
     trace: 'on-first-retry',
   },
   projects: [
@@ -16,9 +16,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'pnpm exec ng serve --port 1420',
-    url: 'http://localhost:1420',
-    reuseExistingServer: !process.env['CI'],
+    command: 'pnpm exec ng serve --port 1440',
+    url: 'http://localhost:1440',
+    reuseExistingServer: false,
     timeout: 180_000,
   },
 });
