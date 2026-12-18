@@ -34,7 +34,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 - **Sección 10 (tooling/build):** 10/10 completados.
 - **Sección 11 (pruebas):** 3/3 completados.
 - **Sección 12 (documentación):** 4/4 completados.
-- **Sección 13 (roadmap):** 6/8 completados.
+- **Sección 13 (roadmap):** 7/7 completados (el Tauri updater se descartó — sección cerrada).
 - **Sección 14 (refactor rama):** 3/5 completados.
 
 ---
@@ -211,13 +211,13 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 ## 13. Mejoras opcionales / roadmap
 
 - [x] 🟡 Migrar a **zoneless change detection** y `ChangeDetectionStrategy.OnPush`. ✅ (`provideZonelessChangeDetection()` en `app.config.ts`; `OnPush` en `AppComponent`; extensión al resto de componentes descartada — ver §14.3).
-- [ ] 🟡 Persistir tamaño/estado del sidebar y del buscador.
+- [x] 🟡 Persistir tamaño/estado del sidebar y del buscador. ✅ (implementado: `SidebarSettingsServices` guarda/restaura `sidebar_open`/`sidebar_size` en `settings.json` al redimensionar o alternar el panel; `SearchNoteComponent` guarda `notes_search_query` al cerrar y lo restaura al abrir. Residual menor: `current_path` —la sección activa, Biblia/Notas— se resetea a Biblia en cada arranque.)
 - [x] 🟡 Autoguardado de notas (debounce) además de Ctrl+S. ✅
 - [x] 🟡 Búsqueda de notas más robusta (insensible a mayúsculas/acentos, filtro por carpeta). ✅
 - [x] 🟡 Multi-idioma real (selector + carga de `xx.json`). ✅
 - [x] 🟢 Atajos de teclado configurables y panel de ayuda. ✅
 - [x] 🟢 Exportar/importar notas y marcas. ✅
-- [ ] 🟢 Actualizaciones automáticas (Tauri updater) y firma de la app.
+- ~~[ ] 🟢 Actualizaciones automáticas (Tauri updater) y firma de la app.~~ **Descartado** (dic. 2026): no se usará a medio plazo — fuera del roadmap.
 
 ---
 
@@ -800,6 +800,8 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 **Decisiones tomadas:**
 
 - **Reintentos en IPC descartados:** los comandos Tauri son locales; el único flujo remoto es la descarga de Biblias, que ya maneja sus errores.
+- **Tauri updater descartado** (dic. 2026): no se usará a medio plazo; fuera del roadmap §13.
+- **Persistencia del sidebar/buscador ya estaba implementada sin marcar:** verificado en código (`sidebar-settings-services.ts` init/persist, `search-note-component.ts` guarda `notes_search_query` en `close()`), solo faltaba el checkbox.
 - **OnPush no se generaliza (decisión cerrada en §14.3):** análisis sobre el código real — las plantillas enlazan solo signals/inputs/constantes (sin campos mutables peligrosos), pero sí hay mutaciones in-place que no notifican (`folder-services.ts:173`, `notes-services.ts:66`) y hoy se pintan porque un co-write de otra señal dispara el tick en componentes Default; con OnPush serían bugs silenciosos. Con zoneless la ganancia restante es marginal. Se mantiene `OnPush` solo en `AppComponent`.
 
 ### ✅ Validación final (esta sesión)
@@ -822,9 +824,9 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 | 10 Tooling/build | **10/10** ✅ |
 | 11 Pruebas | **3/3** ✅ |
 | 12 Documentación | **4/4** ✅ |
-| 13 Roadmap | **6/8** |
+| 13 Roadmap | **7/7** ✅ (cerrada; updater descartado) |
 | 14 Refactor rama | **3/5** |
 
 ### 🔜 Pendientes que quedan (para lotes siguientes)
-- **§13:** 2 pendientes (persistir sidebar/buscador; Tauri updater).
+- **§13:** 0 pendientes — sección cerrada (el Tauri updater se descartó: no se usará a medio plazo).
 - **§14:** 2 pendientes (7 llamadas IPC directas en páginas; constructores).
