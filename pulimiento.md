@@ -4,12 +4,14 @@ Lista de tareas de mejora del proyecto (errores, correcciones, limpieza, organiz
 
 > Proyecto: **Dorea** — app de escritorio de lectura bíblica y notas.
 > Stack: **Angular 20** (standalone, signals) + **Tauri 2** + **Rust** + **Tailwind CSS 3**.
-> Estado de compilación actual (tras los arreglos aplicados):
-> - `pnpm run build` (development): **OK**.
+> Estado de compilación actual:
+> - `pnpm run build`: **OK** (inicial 395.99 kB raw / 106.13 kB transfer; lazy por página).
 > - `pnpm run check` (`noUnusedLocals`/`noUnusedParameters`): **OK**.
+> - `pnpm run test`: **OK** (16/16, FirefoxHeadless).
+> - `pnpm run e2e`: **OK** (3/3, Playwright + Firefox).
 > - `cargo check` / `cargo check --release`: **OK**.
-> - `cargo fmt --check` / `cargo clippy`: **OK** (sin avisos).
-> - `cargo test --lib`: **OK** (5/5).
+> - `cargo fmt --check` / `cargo clippy -D warnings`: **OK** (sin errores).
+> - `cargo test --lib`: **OK** (14/14).
 > - `pnpm run lint` / `pnpm run format:check`: **OK** (0 errores, 0 avisos; accesibilidad de plantillas exigida como error).
 
 Prioridades: 🔴 Crítico · 🟠 Alto · 🟡 Medio · 🟢 Bajo
@@ -32,6 +34,8 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 - **Sección 10 (tooling/build):** 10/10 completados.
 - **Sección 11 (pruebas):** 3/3 completados.
 - **Sección 12 (documentación):** 4/4 completados.
+- **Sección 13 (roadmap):** 6/8 completados.
+- **Sección 14 (refactor rama):** 2/5 completados.
 
 ---
 
@@ -206,7 +210,7 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 
 ## 13. Mejoras opcionales / roadmap
 
-- [ ] 🟡 Migrar a **zoneless change detection** y `ChangeDetectionStrategy.OnPush`.
+- [x] 🟡 Migrar a **zoneless change detection** y `ChangeDetectionStrategy.OnPush`. ✅ (`provideZonelessChangeDetection()` en `app.config.ts`; `OnPush` en `AppComponent` — la extensión al resto de componentes queda en §14.3).
 - [ ] 🟡 Persistir tamaño/estado del sidebar y del buscador.
 - [x] 🟡 Autoguardado de notas (debounce) además de Ctrl+S. ✅
 - [x] 🟡 Búsqueda de notas más robusta (insensible a mayúsculas/acentos, filtro por carpeta). ✅
@@ -221,8 +225,8 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 
 - [x] 🟠 **Vista de lectura capítulo por capítulo:** Reestructurar la página principal (`main-page`) para navegar y mostrar un único capítulo a la vez (viajando de capítulo en capítulo) en lugar de renderizar todo el libro completo de golpe, mejorando drásticamente el rendimiento con libros grandes y evitando problemas de redimensionado del DOM. ✅
 - [x] 🟡 **Tipado estricto sin `any` ni `unknown` en casts de IPC:** Reemplazar las aserciones de tipo sueltas por interfaces tipadas estrictas al invocar comandos Tauri. ✅
-- [ ] 🟡 **Estrategia `ChangeDetectionStrategy.OnPush` en componentes principales:** Consolidar el uso de `OnPush` en todos los componentes para optimizar los ciclos de detección de cambios de Angular.
-- [ ] 🟡 **Gestión de errores y reintentos en llamadas IPC:** Envolver las llamadas a Tauri en servicios con manejo centralizado de errores y reintentos transparentes.
+- [ ] 🟡 **Estrategia `ChangeDetectionStrategy.OnPush` en componentes principales:** Consolidar el uso de `OnPush` en todos los componentes para optimizar los ciclos de detección de cambios de Angular. (Parcial: aplicado solo en `AppComponent`; quedan ~18 componentes. Pendiente de analizar si merece la pena — ver Lote 19.)
+- [ ] 🟡 **Gestión de errores y reintentos en llamadas IPC:** Envolver las llamadas a Tauri en servicios con manejo centralizado de errores y reintentos transparentes. (Progreso: los 6 servicios usan `IpcService` con manejo centralizado + auto-notificación; quedan 7 llamadas directas a `invoke` en `settings-page` y `notes-page` con manejo local. Reintentos descartados: el IPC es local, solo la descarga de Biblias es remota.)
 - [ ] 🟡 **Eliminación de efectos secundarios en constructores:** Asegurar que la inicialización pesada o asíncrona ocurra exclusivamente en `ngOnInit` o mediante flujos reactivos, manteniendo los constructores limpios.
 
 ---
@@ -777,3 +781,50 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 
 ### 🔜 Pendientes que quedan (para lotes siguientes)
 - **§13:** 7 pendientes (roadmap).
+
+---
+
+## ✅ Lote 19 completado — notificaciones, IPC centralizado y zoneless (rama `feature/chapter-by-chapter-view`)
+
+**Trabajo realizado (desde el Lote 18):**
+
+- **§14.1 — Vista capítulo por capítulo:** `main-page` navega y renderiza un único capítulo a la vez (commit `2317968`).
+- **§14.2 — Tipado estricto de IPC:** casts de `invoke` sin `any`/`unknown`, con interfaces tipadas (commit `6c0a882`).
+- **§13 — Funcionalidades:** autoguardado con debounce, búsqueda más robusta, atajos de teclado y copias de seguridad (commit `160789d`); historial Undo/Redo en notas (commit `b497bdd`).
+- **Notificaciones:** nuevo `NotificationService` (pila de signals) + `NotificationComponent` (toast inferior derecho, descartable, color por tipo) integrado en `app.component.html`.
+- **IPC centralizado:** nuevo `IpcService` con `invokeSafe` / `invokeWithSuccess` / `invokeSilent` — manejo centralizado de errores + auto-notificación; refactorizados 6 servicios (`bible`, `folder`, `marker`, `notes`, `global-settings`, `language`) para eliminar los casts sueltos y los `catch` repetidos.
+- **Zoneless + OnPush:** `provideZonelessChangeDetection()` en `app.config.ts` (sustituye a `provideZoneChangeDetection({ eventCoalescing: true })`) y `ChangeDetectionStrategy.OnPush` en `AppComponent`.
+- **E2E (arreglo de entorno):** `playwright.config.ts` pasa al puerto **1440** con `reuseExistingServer: false`. El 1420 estaba ocupado por el dev server Vite de otro proyecto y Playwright lo reutilizaba en silencio: los tests corrían contra la app equivocada (título "Lamp") y fallaban en las aserciones.
+- **Limpieza y docs:** eliminado `prompt.txt`; esta documentación actualizada (cabecera de estado, resumen de progreso, §13.1, §14.3/§14.4).
+
+**Decisiones tomadas:**
+
+- **Reintentos en IPC descartados:** los comandos Tauri son locales; el único flujo remoto es la descarga de Biblias, que ya maneja sus errores.
+- **OnPush no se generaliza a ciegas:** §14.3 queda pendiente de análisis (riesgo de romper componentes con estado mutable imperativo; con zoneless la detección ya es por signals).
+
+### ✅ Validación final (esta sesión)
+- **Frontend:** `pnpm run check` ✅ · `lint` ✅ · `format:check` ✅ · `build` ✅ (395.99 kB raw / 106.13 kB transfer) · unit **16/16** ✅ · e2e **3/3** ✅.
+- **Backend:** sin cambios → `fmt`/`clippy -D warnings`/`test` **14/14** ✅.
+
+### 📊 Estado actual del checklist
+
+| Sección | Estado |
+|---|---|
+| 1 Críticos | **5/5** ✅ |
+| 2 Lógica | **16/16** ✅ |
+| 3 Backend Rust | **15/15** ✅ |
+| 4 Limpieza | **7/7** ✅ |
+| 5 Organización | **15/15** ✅ |
+| 6 Diseño | **15/15** ✅ |
+| 7 Accesibilidad | **6/6** ✅ |
+| 8 Rendimiento | **8/8** ✅ |
+| 9 Seguridad | **5/5** ✅ |
+| 10 Tooling/build | **10/10** ✅ |
+| 11 Pruebas | **3/3** ✅ |
+| 12 Documentación | **4/4** ✅ |
+| 13 Roadmap | **6/8** |
+| 14 Refactor rama | **2/5** |
+
+### 🔜 Pendientes que quedan (para lotes siguientes)
+- **§13:** 2 pendientes (persistir sidebar/buscador; Tauri updater).
+- **§14:** 3 pendientes (OnPush en componentes —analizar primero—; 7 llamadas IPC directas en páginas; constructores).
