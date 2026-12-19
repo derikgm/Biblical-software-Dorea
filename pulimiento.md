@@ -865,3 +865,26 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 
 ### 🔜 Pendientes que quedan
 - **Ninguno:** §1–14 completadas. Hoja de ruta de pulimiento **cerrada** (§13 y §14 cerradas en Lotes 19–20; el Tauri updater se descartó).
+
+---
+
+## ✅ Lote 21 completado — Sistema de notificaciones con errores tipados (backend → toast localizado)
+
+**Trabajo realizado (feature nueva, fuera del roadmap de pulimiento):**
+
+- **Backend — catálogo de errores tipado (`src-tauri/src/helpers/app_error.rs`):** nuevo `AppError { code, kind, context, detail }` (serde `snake_case`) con `ErrorKind`: `NotFound=1`, `JsonFormat=2`, `InvalidFormat=3`, `Io=4`, `PathNotAllowed=5`, `VersionUnsupported=6`. Constructores `new/from_io/from_serde`, `Display` y 4 tests unitarios. `from_serde` distingue Syntax/Eof → `json_format` de Data → `invalid_format` (el caso "biblia en formato desconocido"); `from_io` mapea `NotFound` → `not_found`, resto → `io`. **Los códigos `network=7` y `unknown=99` son solo frontend** (el backend no los emite: retirados del enum Rust para no romper clippy; documentados en el comentario y en `error-interface.ts`).
+- **Backend — handlers convertidos de `Result<T, String>` a `Result<T, AppError>`:** `settings_handler`, `language_handler`, `bible_handler`, `marker_handler`, `notes_handler`, `backup_handler`, `file_handler::write_json_atomic`, `directory_handler::validate_note_path`. El `context` indica **dónde** se detectó el error con formato `modulo.funcion` (p. ej. `bible.save_bible`, `backup.read_marks[{bible}]`, `directory.validate_note_path`).
+- **Backend — resources:** `en.json`/`es.json` ganan la sección `errors` (8 claves por idioma, una por `ErrorKind` + fallbacks de red/desconocido); los archivos de idioma se **sobrescriben en cada arranque** en `verify_and_create_data_directory`, así las instalaciones existentes reciben las claves nuevas. Fix colateral: `LanguageSettings` en Rust estaba descartando la sección `shortcuts` (nuevo `ShortcutOptions` con defaults serde) — solo funcionaba en E2E porque el mock no pasa por Rust. `get_available_list_of_bibles` devuelve `[]` si el archivo no existe (instalación limpia → sin toast rojo falso).
+- **Frontend — contrato compartido:** nuevo `src/app/interfaces/error-interface.ts` (`ErrorKind` + `AppErrorPayload`); `LanguageInterface` gana `errors?: Partial<Record<ErrorKind, string>>`.
+- **Frontend — flujo:** `IpcService.extract_app_error` detecta el payload `AppError` en la rechazo de `invokeSafe` y llama a `NotificationService.error(payload)`; **la localización ocurre al renderizar** en `NotificationComponent` (`lang.data()?.errors?.[kind]`), no en `IpcService` — evita el ciclo de DI `LanguageServices ↔ IpcService`. Sin payload, el string plano funciona como antes.
+- **Frontend — pila de toasts:** `notification.service.ts` reescrito — prepone la notificación más nueva (arriba de las viejas), auto-dismiss a **5000 ms** por defecto en los tres tipos, `MAX_VISIBLE = 5` (descarta la más antigua), botón X y línea de detalle (`detail`/`context`). Componente con `[ngClass]` en lugar de `[class]` (riesgo de sobrescribir clases estáticas).
+- **Limpieza `console.error`:** los sitios ya cubiertos por `invokeSafe` quedan con `catch` vacío + comentario; los huecos reales llevan payloads estructurados (descarga/listado de settings → `json_format`/`network`, guards de `fix_selection` en `main-page` → `unknown`); solo queda el `console.error` de arranque en `main.ts`.
+- **Tests:** nuevo `notification.service.spec.ts` (5 tests: orden de la pila, tope de 5, auto-dismiss a 5 s, dismiss/clear, payload).
+
+### ✅ Validación final (esta sesión)
+- **Frontend:** `npm run format` ✅ · `check` ✅ · `lint` ✅ · unit **21/21** ✅ · `build` ✅ · e2e **3/3** ✅ (puerto 1440; el mock de `get_language` lee los resources JSON, así que las claves `errors` fluyen solas).
+- **Backend:** `cargo fmt` ✅ · `cargo clippy --all-targets -- -D warnings` ✅ · `cargo test --lib` **18/18** ✅.
+- **Reparación git (incidente):** un objeto suelto corrupto (`31455b35`, blob de `backup_handler.rs` en HEAD, 0 bytes desde el 3-dic) rompía `git diff`/`git fsck`; recuperado desde el clon del remoto (hash verificado) y `git fsck` quedó limpio.
+
+### 📊 Estado actual del checklist
+- Roadmap de pulimiento §1–14: **cerrado** (ver Lote 20). Lote 21 = feature nueva de notificaciones, fuera del checklist.
