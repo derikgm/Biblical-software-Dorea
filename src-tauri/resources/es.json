@@ -57,5 +57,15 @@
     "press_keys": "Pulsa las teclas…",
     "undo": "Deshacer",
     "redo": "Rehacer"
+  },
+  "errors": {
+    "not_found": "Archivo no encontrado",
+    "json_format": "Formato JSON no válido",
+    "invalid_format": "Formato desconocido",
+    "io": "Error de lectura o escritura",
+    "path_not_allowed": "Ruta no permitida",
+    "version_unsupported": "Versión de copia no soportada",
+    "network": "Error de red",
+    "unknown": "Error inesperado"
   }
 }

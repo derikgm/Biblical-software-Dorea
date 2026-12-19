@@ -57,5 +57,15 @@
     "press_keys": "Press the keys…",
     "undo": "Undo",
     "redo": "Redo"
+  },
+  "errors": {
+    "not_found": "File not found",
+    "json_format": "Invalid JSON format",
+    "invalid_format": "Unknown format",
+    "io": "File read or write error",
+    "path_not_allowed": "Path not allowed",
+    "version_unsupported": "Unsupported backup version",
+    "network": "Network error",
+    "unknown": "Unexpected error"
   }
 }

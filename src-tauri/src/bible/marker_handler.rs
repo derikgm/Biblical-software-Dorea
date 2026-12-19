@@ -1,3 +1,4 @@
+use crate::helpers::app_error::AppError;
 use crate::helpers::concurrency::lock;
 use crate::helpers::directory_handler::get_mark_path;
 use crate::helpers::file_handler::write_json_atomic;
@@ -7,15 +8,15 @@ use std::path::Path;
 use std::sync::Mutex;
 
 #[tauri::command]
-pub fn get_marks(bible: String, state: tauri::State<MarkState>) -> Result<Vec<Mark>, String> {
+pub fn get_marks(bible: String, state: tauri::State<MarkState>) -> Result<Vec<Mark>, AppError> {
     let mark_json_path = format!("{}/{}.json", get_mark_path(), bible);
 
     let mut marks: Vec<Mark> = if Path::new(&mark_json_path).exists() {
         let marks_json_file = fs::read_to_string(&mark_json_path)
-            .map_err(|e| format!("Error de lectura de Json: {e}"))?;
+            .map_err(|e| AppError::from_io("marks.get_marks", e))?;
 
         serde_json::from_str(&marks_json_file)
-            .map_err(|e| format!("Error al parsear el Json: {e}"))?
+            .map_err(|e| AppError::from_serde("marks.get_marks", e))?
     } else {
         Vec::new()
     };
@@ -39,7 +40,11 @@ pub fn get_marks(bible: String, state: tauri::State<MarkState>) -> Result<Vec<Ma
 }
 
 #[tauri::command]
-pub fn save_mark(mark: Mark, bible: String, state: tauri::State<MarkState>) -> Result<(), String> {
+pub fn save_mark(
+    mark: Mark,
+    bible: String,
+    state: tauri::State<MarkState>,
+) -> Result<(), AppError> {
     let mark_json_path = format!("{}/{}.json", get_mark_path(), bible);
 
     let mut marks = lock(&state.marks);
@@ -62,10 +67,9 @@ pub fn save_mark(mark: Mark, bible: String, state: tauri::State<MarkState>) -> R
     });
 
     let content =
-        serde_json::to_string(&*marks).map_err(|e| format!("Error al parsear el Json: {e}"))?;
+        serde_json::to_string(&*marks).map_err(|e| AppError::from_serde("marks.save_mark", e))?;
 
-    write_json_atomic(&mark_json_path, &content)
-        .map_err(|e| format!("Error de escritura de Json: {e}"))?;
+    write_json_atomic(&mark_json_path, &content)?;
 
     Ok(())
 }

@@ -1,7 +1,9 @@
+use std::collections::HashMap;
 use std::fs;
 
 use serde::{Deserialize, Serialize};
 
+use crate::helpers::app_error::AppError;
 use crate::helpers::directory_handler::get_language_path;
 
 /// Idioma por defecto y de respaldo si el solicitado no existe o es inválido.
@@ -31,12 +33,10 @@ pub fn get_available_languages() -> Vec<LanguageOption> {
 /// Carga el archivo de traducciones del idioma pedido (`<code>.json`).
 /// Si no existe o no se puede parsear, cae en `en.json`.
 #[tauri::command]
-pub fn get_language(language: Option<String>) -> Result<LanguageSettings, String> {
+pub fn get_language(language: Option<String>) -> Result<LanguageSettings, AppError> {
     let requested = sanitize_language_code(language.as_deref().unwrap_or(DEFAULT_LANGUAGE));
 
-    read_language_file(&requested)
-        .or_else(|_| read_language_file(DEFAULT_LANGUAGE))
-        .map_err(|e| format!("Ocurrio un error de lectura de lenguages: {e}"))
+    read_language_file(&requested).or_else(|_| read_language_file(DEFAULT_LANGUAGE))
 }
 
 /// Limita el código a caracteres seguros para construir una ruta de archivo.
@@ -53,13 +53,13 @@ fn sanitize_language_code(code: &str) -> String {
     }
 }
 
-fn read_language_file(code: &str) -> Result<LanguageSettings, String> {
+fn read_language_file(code: &str) -> Result<LanguageSettings, AppError> {
     let path = format!("{}/{}.json", get_language_path(), code);
-    let language_file_string =
-        fs::read_to_string(&path).map_err(|e| format!("No se pudo leer {path}: {e}"))?;
+    let language_file_string = fs::read_to_string(&path)
+        .map_err(|e| AppError::from_io("language.read_language_file", e))?;
 
     serde_json::from_str(&language_file_string)
-        .map_err(|e| format!("Ocurrio un error de parseo de datos: {e}"))
+        .map_err(|e| AppError::from_serde("language.read_language_file", e))
 }
 
 #[derive(Deserialize, Serialize, Debug)]
@@ -71,6 +71,36 @@ pub struct LanguageSettings {
     bible_empty: String,
     #[serde(default)]
     pub settings: SettingsOptions,
+    /// Catálogo de mensajes de error por tipo (`errors.<kind>`), compartido
+    /// con el frontend para localizar las notificaciones de error.
+    #[serde(default)]
+    pub errors: HashMap<String, String>,
+    /// Etiquetas de los atajos de teclado. Sin este campo el espejo de Rust
+    /// descartaba la sección `shortcuts` del JSON al serializar.
+    #[serde(default)]
+    pub shortcuts: ShortcutOptions,
+}
+
+#[derive(Deserialize, Serialize, Debug, Default)]
+pub struct ShortcutOptions {
+    #[serde(default)]
+    pub title: String,
+    #[serde(default)]
+    pub toggle_note_search: String,
+    #[serde(default)]
+    pub save_note: String,
+    #[serde(default)]
+    pub undo: String,
+    #[serde(default)]
+    pub redo: String,
+    #[serde(default)]
+    pub hint: String,
+    #[serde(default)]
+    pub change: String,
+    #[serde(default)]
+    pub reset: String,
+    #[serde(default)]
+    pub press_keys: String,
 }
 
 #[derive(Deserialize, Serialize, Debug, Default)]

@@ -1,5 +1,7 @@
 use std::{fs, path::Path, path::PathBuf, sync::OnceLock};
 
+use crate::helpers::app_error::AppError;
+
 /// Ruta relativa usada en desarrollo (se conserva `Data/` del proyecto).
 pub const DATA_PATH: &str = "./Data";
 
@@ -54,17 +56,14 @@ pub fn verify_and_create_data_directory() {
         let _ = fs::create_dir(&language_path);
     }
 
-    // Escribe cada idioma por separado para que las instalaciones existentes
-    // reciban los idiomas añadidos después del primer arranque.
+    // Los idiomas son recursos de la app: se reescriben en cada arranque para
+    // que las instalaciones existentes reciban las claves nuevas (p. ej. el
+    // catálogo de mensajes de error).
     let english_file = format!("{}/en.json", language_path);
-    if !Path::new(&english_file).exists() {
-        let _ = fs::write(english_file, ENGLISH_LANG);
-    }
+    let _ = fs::write(english_file, ENGLISH_LANG);
 
     let spanish_file = format!("{}/es.json", language_path);
-    if !Path::new(&spanish_file).exists() {
-        let _ = fs::write(spanish_file, SPANISH_LANG);
-    }
+    let _ = fs::write(spanish_file, SPANISH_LANG);
 
     if !Path::new(&note_path).exists() {
         let _ = fs::create_dir(&note_path);
@@ -126,7 +125,7 @@ pub fn get_linked_notes_path() -> String {
 
 /// Valida que una ruta (archivo o carpeta) esté dentro del directorio de notas.
 /// Rechaza rutas externas y traversal con `..`.
-pub fn validate_note_path(dir: &str) -> Result<(), String> {
+pub fn validate_note_path(dir: &str) -> Result<(), AppError> {
     let base = get_note_path().replace('\\', "/");
     let target = dir.replace('\\', "/");
     let base_clean = base.trim_end_matches('/');
@@ -134,13 +133,19 @@ pub fn validate_note_path(dir: &str) -> Result<(), String> {
     let has_traversal = target.split('/').any(|part| part == "..");
 
     if has_traversal {
-        return Err(format!("Ruta no permitida (traversal): {}", dir));
+        return Err(AppError::path_not_allowed(
+            "directory.validate_note_path",
+            format!("Ruta no permitida (traversal): {}", dir),
+        ));
     }
 
     if target == base_clean || target.starts_with(&format!("{}/", base_clean)) {
         Ok(())
     } else {
-        Err(format!("Ruta no permitida (fuera de notas): {}", dir))
+        Err(AppError::path_not_allowed(
+            "directory.validate_note_path",
+            format!("Ruta no permitida (fuera de notas): {}", dir),
+        ))
     }
 }
 

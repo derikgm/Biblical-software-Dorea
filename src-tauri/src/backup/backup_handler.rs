@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
 
+use crate::helpers::app_error::AppError;
 use crate::helpers::directory_handler::{
     get_linked_notes_path, get_mark_path, get_note_path, validate_note_path,
 };
@@ -28,7 +29,7 @@ pub struct Backup {
 
 /// Exporta las notas, los vínculos y las marcas a un JSON.
 #[tauri::command]
-pub fn export_data() -> Result<String, String> {
+pub fn export_data() -> Result<String, AppError> {
     let notes_root = get_note_path();
     let mut notes = Vec::new();
 
@@ -44,25 +45,31 @@ pub fn export_data() -> Result<String, String> {
         marks,
     };
 
-    serde_json::to_string_pretty(&backup).map_err(|e| format!("Error serializando la copia: {e}"))
+    serde_json::to_string_pretty(&backup).map_err(|e| AppError::from_serde("backup.export_data", e))
 }
 
 /// Importa una copia generada por [`export_data`]. Las notas se mezclan con las
 /// existentes (se sobrescriben las rutas coincidentes).
 #[tauri::command]
-pub fn import_data(payload: String) -> Result<bool, String> {
-    let backup: Backup =
-        serde_json::from_str(&payload).map_err(|e| format!("Copia de seguridad inválida: {e}"))?;
+pub fn import_data(payload: String) -> Result<bool, AppError> {
+    let backup: Backup = serde_json::from_str(&payload)
+        .map_err(|e| AppError::from_serde("backup.import_data", e))?;
 
     if backup.version != 1 {
-        return Err(format!("Versión de copia no soportada: {}", backup.version));
+        return Err(AppError::version_unsupported(
+            "backup.import_data",
+            format!("Versión de copia no soportada: {}", backup.version),
+        ));
     }
 
     let notes_root = get_note_path();
 
     for note in &backup.notes {
         if note.path.contains("..") {
-            return Err(format!("Ruta no permitida en la copia: {}", note.path));
+            return Err(AppError::path_not_allowed(
+                "backup.import_data",
+                format!("Ruta no permitida en la copia: {}", note.path),
+            ));
         }
 
         let full_path = format!("{}/{}", notes_root, note.path);
@@ -70,33 +77,34 @@ pub fn import_data(payload: String) -> Result<bool, String> {
         validate_note_path(&full_path)?;
 
         if let Some(parent) = Path::new(&full_path).parent() {
-            fs::create_dir_all(parent)
-                .map_err(|e| format!("Error creando la carpeta de la nota: {e}"))?;
+            fs::create_dir_all(parent).map_err(|e| AppError::from_io("backup.import_data", e))?;
         }
 
         fs::write(&full_path, &note.content)
-            .map_err(|e| format!("Error escribiendo la nota {}: {e}", note.path))?;
+            .map_err(|e| AppError::from_io("backup.import_data", e))?;
     }
 
     if !backup.linked_notes.is_null() {
         let content = serde_json::to_string(&backup.linked_notes)
-            .map_err(|e| format!("Error serializando los vínculos: {e}"))?;
+            .map_err(|e| AppError::from_serde("backup.import_data", e))?;
 
         write_json_atomic(&get_linked_notes_path(), &content)?;
     }
 
     let marks_dir = get_mark_path();
 
-    fs::create_dir_all(&marks_dir)
-        .map_err(|e| format!("Error creando la carpeta de marcas: {e}"))?;
+    fs::create_dir_all(&marks_dir).map_err(|e| AppError::from_io("backup.import_data", e))?;
 
     for (bible, marks) in &backup.marks {
         if !is_safe_bible_name(bible) {
-            return Err(format!("Nombre de biblia no permitido: {bible}"));
+            return Err(AppError::path_not_allowed(
+                "backup.import_data",
+                format!("Nombre de biblia no permitido: {bible}"),
+            ));
         }
 
-        let content =
-            serde_json::to_string(marks).map_err(|e| format!("Error serializando marcas: {e}"))?;
+        let content = serde_json::to_string(marks)
+            .map_err(|e| AppError::from_serde("backup.import_data", e))?;
 
         write_json_atomic(&format!("{}/{}.json", marks_dir, bible), &content)?;
     }
@@ -104,12 +112,12 @@ pub fn import_data(payload: String) -> Result<bool, String> {
     Ok(true)
 }
 
-fn collect_notes(root: &Path, dir: &Path, notes: &mut Vec<BackupNote>) -> Result<(), String> {
-    let entries = fs::read_dir(dir).map_err(|e| format!("Error leyendo notas: {e}"))?;
+fn collect_notes(root: &Path, dir: &Path, notes: &mut Vec<BackupNote>) -> Result<(), AppError> {
+    let entries = fs::read_dir(dir).map_err(|e| AppError::from_io("backup.collect_notes", e))?;
 
     for entry in entries {
         let path = entry
-            .map_err(|e| format!("Error leyendo notas: {e}"))?
+            .map_err(|e| AppError::from_io("backup.collect_notes", e))?
             .path();
 
         if path.is_dir() {
@@ -123,12 +131,17 @@ fn collect_notes(root: &Path, dir: &Path, notes: &mut Vec<BackupNote>) -> Result
 
         let relative = path
             .strip_prefix(root)
-            .map_err(|e| format!("Error calculando la ruta relativa: {e}"))?
+            .map_err(|e| {
+                AppError::io(
+                    "backup.collect_notes",
+                    format!("Error calculando la ruta relativa: {e}"),
+                )
+            })?
             .to_string_lossy()
             .replace('\\', "/");
 
         let content =
-            fs::read_to_string(&path).map_err(|e| format!("Error leyendo la nota: {e}"))?;
+            fs::read_to_string(&path).map_err(|e| AppError::from_io("backup.collect_notes", e))?;
 
         notes.push(BackupNote {
             path: relative,
@@ -139,17 +152,18 @@ fn collect_notes(root: &Path, dir: &Path, notes: &mut Vec<BackupNote>) -> Result
     Ok(())
 }
 
-fn read_json_or(path: &str, fallback: Value) -> Result<Value, String> {
+fn read_json_or(path: &str, fallback: Value) -> Result<Value, AppError> {
     if !Path::new(path).exists() {
         return Ok(fallback);
     }
 
-    let content = fs::read_to_string(path).map_err(|e| format!("Error leyendo {path}: {e}"))?;
+    let content =
+        fs::read_to_string(path).map_err(|e| AppError::from_io("backup.read_json_or", e))?;
 
-    serde_json::from_str(&content).map_err(|e| format!("Error parseando {path}: {e}"))
+    serde_json::from_str(&content).map_err(|e| AppError::from_serde("backup.read_json_or", e))
 }
 
-fn read_marks() -> Result<HashMap<String, Value>, String> {
+fn read_marks() -> Result<HashMap<String, Value>, AppError> {
     let marks_dir = get_mark_path();
     let mut marks = HashMap::new();
 
@@ -157,11 +171,12 @@ fn read_marks() -> Result<HashMap<String, Value>, String> {
         return Ok(marks);
     }
 
-    let entries = fs::read_dir(&marks_dir).map_err(|e| format!("Error leyendo marcas: {e}"))?;
+    let entries =
+        fs::read_dir(&marks_dir).map_err(|e| AppError::from_io("backup.read_marks", e))?;
 
     for entry in entries {
         let path = entry
-            .map_err(|e| format!("Error leyendo marcas: {e}"))?
+            .map_err(|e| AppError::from_io("backup.read_marks", e))?
             .path();
 
         if path.extension().and_then(|e| e.to_str()) != Some("json") {
@@ -173,10 +188,10 @@ fn read_marks() -> Result<HashMap<String, Value>, String> {
         };
 
         let content = fs::read_to_string(&path)
-            .map_err(|e| format!("Error leyendo marcas de {bible}: {e}"))?;
+            .map_err(|e| AppError::from_io(&format!("backup.read_marks[{bible}]"), e))?;
 
         let value = serde_json::from_str(&content)
-            .map_err(|e| format!("Error parseando marcas de {bible}: {e}"))?;
+            .map_err(|e| AppError::from_serde(&format!("backup.read_marks[{bible}]"), e))?;
 
         marks.insert(bible.to_string(), value);
     }

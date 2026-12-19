@@ -5,11 +5,12 @@ use std::fs::{self};
 use std::path::Path;
 use std::sync::Mutex;
 
+use crate::helpers::app_error::AppError;
 use crate::helpers::concurrency::lock;
 use crate::helpers::directory_handler::{get_available_bibles_path, get_bible_path};
 
 #[tauri::command]
-pub fn get_all_bible(bible: String, state: tauri::State<BibleState>) -> Result<Bible, String> {
+pub fn get_all_bible(bible: String, state: tauri::State<BibleState>) -> Result<Bible, AppError> {
     // Si la biblia ya está en caché, se devuelve sin releer del disco ni reindexar.
     {
         let cache = lock(&state.cache);
@@ -22,10 +23,10 @@ pub fn get_all_bible(bible: String, state: tauri::State<BibleState>) -> Result<B
     }
 
     let bible_str = fs::read_to_string(format!("{}/{}.json", get_bible_path(), bible))
-        .map_err(|e| format!("Error al leer la biblia: {e}"))?;
+        .map_err(|e| AppError::from_io("bible.get_all_bible", e))?;
 
-    let bible_data: Bible =
-        serde_json::from_str(&bible_str).map_err(|e| format!("Error de parseo de datos: {e}"))?;
+    let bible_data: Bible = serde_json::from_str(&bible_str)
+        .map_err(|e| AppError::from_serde("bible.get_all_bible", e))?;
 
     // Indexar la biblia (esto carga o crea el índice)
     index_the_bible(&bible_data, &state)?;
@@ -39,17 +40,17 @@ pub fn get_all_bible(bible: String, state: tauri::State<BibleState>) -> Result<B
     Ok(bible_data)
 }
 
-fn index_the_bible(bible: &Bible, state: &tauri::State<BibleState>) -> Result<(), String> {
+fn index_the_bible(bible: &Bible, state: &tauri::State<BibleState>) -> Result<(), AppError> {
     let path = format!("{}/indexed/{}.json", get_bible_path(), bible.abbreviation);
 
     // Verificar si el archivo indexado ya existe
     if Path::new(&path).exists() {
         // CARGAR desde el archivo existente
-        let indexed_str = fs::read_to_string(&path)
-            .map_err(|e| format!("Error al leer la biblia indexada: {e}"))?;
+        let indexed_str =
+            fs::read_to_string(&path).map_err(|e| AppError::from_io("bible.index_the_bible", e))?;
 
         let indexed_data: SerialisableIndexedBible = serde_json::from_str(&indexed_str)
-            .map_err(|e| format!("Error al parsear biblia indexada: {e}"))?;
+            .map_err(|e| AppError::from_serde("bible.index_the_bible", e))?;
 
         let mut list_verses = lock(&state.verses);
         let mut words_indexed = lock(&state.words);
@@ -105,15 +106,16 @@ fn index_the_bible(bible: &Bible, state: &tauri::State<BibleState>) -> Result<()
         });
 
         let indexed_bible_json = serde_json::to_string_pretty(&indexed_bible)
-            .map_err(|e| format!("Error de parseo de biblia indexada: {e}"))?;
+            .map_err(|e| AppError::from_serde("bible.index_the_bible", e))?;
 
         // Crear directorio si no existe
         if let Some(parent) = Path::new(&path).parent() {
-            fs::create_dir_all(parent).map_err(|e| format!("Error creando directorio: {e}"))?;
+            fs::create_dir_all(parent)
+                .map_err(|e| AppError::from_io("bible.index_the_bible", e))?;
         }
 
         fs::write(&path, indexed_bible_json)
-            .map_err(|e| format!("Error guardando la biblia indexada: {e}"))?;
+            .map_err(|e| AppError::from_io("bible.index_the_bible", e))?;
     }
 
     Ok(())
@@ -192,15 +194,15 @@ fn clean_phrase(phrase: &str) -> String {
 }
 
 #[tauri::command]
-pub fn get_local_bibles() -> Result<Vec<String>, String> {
+pub fn get_local_bibles() -> Result<Vec<String>, AppError> {
     let mut local_biblies: Vec<String> = Vec::new();
 
     let biblies_dir_content = fs::read_dir(get_bible_path())
-        .map_err(|e| format!("Error obteniendo las biblias locales: {e}"))?;
+        .map_err(|e| AppError::from_io("bible.get_local_bibles", e))?;
 
     for file in biblies_dir_content {
         let file = file
-            .map_err(|e| format!("Error de acceso a archivo: {e}"))?
+            .map_err(|e| AppError::from_io("bible.get_local_bibles", e))?
             .path();
 
         if file.is_file() {
@@ -218,37 +220,45 @@ pub fn get_local_bibles() -> Result<Vec<String>, String> {
 }
 
 #[tauri::command]
-pub fn save_available_list_of_bibles(bibles: Vec<ShortBible>) -> Result<(), String> {
-    let available_bibles =
-        serde_json::to_string(&bibles).map_err(|e| format!("Error de conversion de JSON: {e}"))?;
+pub fn save_available_list_of_bibles(bibles: Vec<ShortBible>) -> Result<(), AppError> {
+    let available_bibles = serde_json::to_string(&bibles)
+        .map_err(|e| AppError::from_serde("bible.save_available_list_of_bibles", e))?;
 
     fs::write(get_available_bibles_path(), available_bibles)
-        .map_err(|e| format!("Error guardando informacion: {e}"))?;
+        .map_err(|e| AppError::from_io("bible.save_available_list_of_bibles", e))?;
 
     Ok(())
 }
 
 #[tauri::command]
-pub fn get_available_list_of_bibles() -> Result<Vec<ShortBible>, String> {
-    let available_bibles_string = fs::read_to_string(get_available_bibles_path())
-        .map_err(|e| format!("Error guardando informacion: {e}"))?;
+pub fn get_available_list_of_bibles() -> Result<Vec<ShortBible>, AppError> {
+    let path = get_available_bibles_path();
+
+    // Instalación nueva: todavía no se ha consultado el catálogo descargable.
+    // No es un error, se devuelve vacío para que la UI muestre "sin lista".
+    if !Path::new(&path).exists() {
+        return Ok(Vec::new());
+    }
+
+    let available_bibles_string = fs::read_to_string(&path)
+        .map_err(|e| AppError::from_io("bible.get_available_list_of_bibles", e))?;
 
     let available_bibles: Vec<ShortBible> = serde_json::from_str(&available_bibles_string)
-        .map_err(|e| format!("Error de conversion de JSON: {e}"))?;
+        .map_err(|e| AppError::from_serde("bible.get_available_list_of_bibles", e))?;
 
     Ok(available_bibles)
 }
 
 #[tauri::command]
-pub fn save_bible(bible: Bible, state: tauri::State<BibleState>) -> Result<(), String> {
+pub fn save_bible(bible: Bible, state: tauri::State<BibleState>) -> Result<(), AppError> {
     let bible_string =
-        serde_json::to_string(&bible).map_err(|e| format!("Error de parseo json: {e}"))?;
+        serde_json::to_string(&bible).map_err(|e| AppError::from_serde("bible.save_bible", e))?;
 
     fs::write(
         format!("{}/{}.json", get_bible_path(), bible.abbreviation),
         bible_string,
     )
-    .map_err(|e| format!("Error de escritura: {e}"))?;
+    .map_err(|e| AppError::from_io("bible.save_bible", e))?;
 
     // Si la biblia guardada estaba cacheada, la caché deja de ser válida.
     let mut cache = lock(&state.cache);
