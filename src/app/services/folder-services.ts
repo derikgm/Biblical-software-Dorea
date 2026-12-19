@@ -131,8 +131,8 @@ export class FolderServices {
       });
 
       this.folder_to_create.set(null);
-    } catch (e) {
-      console.error('Error al crear la carpeta:', e);
+    } catch {
+      // IpcService ya mostró la notificación del error.
       this.finish_to_create();
     }
 
@@ -230,8 +230,8 @@ export class FolderServices {
           if (index != -1) parent_folder.files.splice(index, 1);
         }
       }
-    } catch (e) {
-      console.error(e);
+    } catch {
+      // IpcService ya mostró la notificación del error.
     }
     this.close_folder_option();
   }

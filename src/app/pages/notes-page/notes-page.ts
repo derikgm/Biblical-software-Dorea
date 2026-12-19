@@ -123,7 +123,9 @@ export class NotesPage implements OnDestroy {
         this.notes_services.old_content.set(content);
         this.is_ready_to_save.set(false);
       })
-      .catch((e) => console.error('Error al guardar la nota:', e));
+      .catch(() => {
+        // IpcService ya mostró la notificación del error.
+      });
   }
 
   ngOnDestroy() {

@@ -1,4 +1,5 @@
 import { Injectable, signal, WritableSignal } from '@angular/core';
+import { AppErrorPayload } from '../interfaces/error-interface';
 
 export type NotificationType = 'error' | 'success' | 'info' | 'warning';
 
@@ -7,7 +8,16 @@ export interface Notification {
   message: string;
   type: NotificationType;
   duration?: number; // en ms, undefined = no auto-dismiss
+  // Error tipado del backend: el mensaje se localiza al renderizar con
+  // `errors.<kind>` del idioma activo (ver `NotificationComponent`).
+  error?: AppErrorPayload;
 }
+
+/// Máximo de notificaciones visibles a la vez; la más antigua se descarta.
+const MAX_VISIBLE = 5;
+
+/// Duración por defecto de todas las notificaciones (ms).
+const DEFAULT_DURATION = 5000;
 
 @Injectable({
   providedIn: 'root',
@@ -19,41 +29,52 @@ export class NotificationService {
   readonly notifications = this._notifications.asReadonly();
 
   /**
-   * Muestra una notificación de error (roja, auto-dismiss 10s)
+   * Muestra una notificación de error (roja, auto-dismiss 5s).
+   * Acepta un mensaje ya escrito o un error tipado del backend
+   * (`AppErrorPayload`), cuyo mensaje se localiza al renderizar.
    */
-  error(message: string, duration = 10000): number {
-    return this.show(message, 'error', duration);
+  error(message: string | AppErrorPayload, duration = DEFAULT_DURATION): number {
+    const payload = typeof message === 'object' ? message : undefined;
+    const text = typeof message === 'string' ? message : message.detail;
+    return this.show(text, 'error', duration, payload);
   }
 
   /**
    * Muestra una notificación de éxito (verde, auto-dismiss 5s)
    */
-  success(message: string, duration = 5000): number {
+  success(message: string, duration = DEFAULT_DURATION): number {
     return this.show(message, 'success', duration);
   }
 
   /**
    * Muestra una notificación informativa (azul, auto-dismiss 5s)
    */
-  info(message: string, duration = 5000): number {
+  info(message: string, duration = DEFAULT_DURATION): number {
     return this.show(message, 'info', duration);
   }
 
   /**
-   * Muestra una notificación de advertencia (amarilla, auto-dismiss 7s)
+   * Muestra una notificación de advertencia (amarilla, auto-dismiss 5s)
    */
-  warning(message: string, duration = 7000): number {
+  warning(message: string, duration = DEFAULT_DURATION): number {
     return this.show(message, 'warning', duration);
   }
 
   /**
    * Muestra una notificación genérica
    */
-  private show(message: string, type: NotificationType, duration?: number): number {
+  private show(
+    message: string,
+    type: NotificationType,
+    duration?: number,
+    error?: AppErrorPayload,
+  ): number {
     const id = ++this._nextId;
-    const notification: Notification = { id, message, type, duration };
+    const notification: Notification = { id, message, type, duration, error };
 
-    this._notifications.update((list) => [...list, notification]);
+    // La más nueva se apila ARRIBA de las anteriores; si supera el tope se
+    // descarta la más antigua (la última de la lista).
+    this._notifications.update((list) => [notification, ...list].slice(0, MAX_VISIBLE));
 
     if (duration !== undefined && duration > 0) {
       setTimeout(() => this.dismiss(id), duration);

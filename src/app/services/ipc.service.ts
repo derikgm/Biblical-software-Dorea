@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { invoke } from '@tauri-apps/api/core';
+import { AppErrorPayload } from '../interfaces/error-interface';
 import { NotificationService } from './notification.service';
 
 @Injectable({
@@ -27,10 +28,13 @@ export class IpcService {
     try {
       return await invoke<T>(command, args);
     } catch (error) {
+      // Un error tipado del backend (AppError serializado) se notifica con su
+      // payload: el mensaje se localiza al renderizar según el tipo.
+      const payload = this.extract_app_error(error);
       const message = errorMessage || this.extractErrorMessage(error);
 
       if (showNotification) {
-        this.notificationService.error(message);
+        this.notificationService.error(payload ?? message);
       }
 
       throw error;
@@ -70,9 +74,31 @@ export class IpcService {
   }
 
   /**
+   * Detecta un error tipado del backend (Rust `AppError` serializado).
+   */
+  private extract_app_error(error: unknown): AppErrorPayload | null {
+    if (
+      error !== null &&
+      typeof error === 'object' &&
+      'code' in error &&
+      'kind' in error &&
+      'context' in error &&
+      'detail' in error
+    ) {
+      return error as AppErrorPayload;
+    }
+
+    return null;
+  }
+
+  /**
    * Extrae un mensaje legible del error.
    */
   private extractErrorMessage(error: unknown): string {
+    const payload = this.extract_app_error(error);
+    if (payload) {
+      return payload.detail;
+    }
     if (error instanceof Error) {
       return error.message;
     }

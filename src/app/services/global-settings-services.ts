@@ -32,8 +32,8 @@ export class GlobalSettingsServices {
   async save_settings() {
     try {
       await this.ipc.invokeSafe<void>('save_settings', { settings: this.settings });
-    } catch (e) {
-      console.error(e);
+    } catch {
+      // IpcService ya mostró la notificación del error.
     }
   }
 

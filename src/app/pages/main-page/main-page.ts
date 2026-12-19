@@ -24,6 +24,7 @@ import { GlobalSettingsServices } from '../../services/global-settings-services'
 import { LanguageServices } from '../../services/language-services';
 import { MarkerServices } from '../../services/marker-services';
 import { BibleRenderService } from '../../services/bible-render.service';
+import { NotificationService } from '../../services/notification.service';
 import { MarkOptionsComponent } from '../../components/mark-options-component/mark-options-component';
 import { MARK_HIGHLIGHTS } from '../../components/mark-highlights';
 
@@ -49,6 +50,7 @@ export class MainPage implements OnInit, AfterViewInit, OnDestroy {
   bible_render = inject(BibleRenderService);
   gss = inject(GlobalSettingsServices);
   lang = inject(LanguageServices);
+  notifications = inject(NotificationService);
 
   first_init = signal<boolean>(true);
   is_marker_open = signal<boolean>(false);
@@ -346,7 +348,12 @@ export class MainPage implements OnInit, AfterViewInit, OnDestroy {
       while (startText?.at(startOffset) !== ' ') {
         startOffset -= 1;
         if (--stop_overflow < 0) {
-          console.error('Ocurrio un bucle infinito');
+          this.notifications.error({
+            code: 99,
+            kind: 'unknown',
+            context: 'main-page.fix_selection',
+            detail: 'infinite loop guard triggered (start)',
+          });
           return;
         }
       }
@@ -356,7 +363,12 @@ export class MainPage implements OnInit, AfterViewInit, OnDestroy {
       while (endText?.at(endOffset) !== ' ') {
         endOffset += 1;
         if (--stop_overflow < 0) {
-          console.error('Ocurrio un bucle infinito');
+          this.notifications.error({
+            code: 99,
+            kind: 'unknown',
+            context: 'main-page.fix_selection',
+            detail: 'infinite loop guard triggered (end)',
+          });
           return;
         }
       }

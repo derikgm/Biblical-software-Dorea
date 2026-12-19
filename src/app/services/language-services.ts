@@ -45,8 +45,8 @@ export class LanguageServices {
     try {
       const languages = await this.ipc.invokeSafe<LanguageOption[]>('get_available_languages');
       this.available_languages.set(languages);
-    } catch (e) {
-      console.error(e);
+    } catch {
+      // IpcService ya mostró la notificación; se usa el idioma por defecto.
       this.available_languages.set([{ code: DEFAULT_LANGUAGE, name: 'English' }]);
     }
   }
@@ -59,8 +59,8 @@ export class LanguageServices {
       this.data.set(language);
       this.current_language.set(code);
       return true;
-    } catch (e) {
-      console.error(e);
+    } catch {
+      // IpcService ya mostró la notificación; se mantiene el idioma actual.
       return false;
     }
   }

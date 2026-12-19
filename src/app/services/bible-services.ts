@@ -67,8 +67,8 @@ export class BibleServices {
       this.string_to_search.set(words_in_search);
       this.verses_searched.set(result ?? []);
       this.open_search_result.set(true);
-    } catch (e) {
-      console.error('Error en la búsqueda:', e);
+    } catch {
+      // IpcService ya mostró la notificación del error.
     }
   }
 
@@ -87,8 +87,8 @@ export class BibleServices {
 
       this.gss.settings.current_bible = bible_abb;
       this.set_current_chapter(1, 1);
-    } catch (e) {
-      console.error('Error al seleccionar la biblia:', e);
+    } catch {
+      // IpcService ya mostró la notificación del error.
     } finally {
       this.gss.is_loading.set(false);
     }

@@ -16,6 +16,7 @@ import { BibleServices } from '../../services/bible-services';
 import { Bible } from '../../interfaces/bible-interface';
 import { MarkerServices } from '../../services/marker-services';
 import { LanguageServices } from '../../services/language-services';
+import { NotificationService } from '../../services/notification.service';
 import {
   KeyboardShortcutsServices,
   SHORTCUT_ACTIONS,
@@ -57,6 +58,7 @@ export class SettingsPage implements AfterViewInit, OnDestroy {
   marker_services = inject(MarkerServices);
   lang = inject(LanguageServices);
   keyboard_services = inject(KeyboardShortcutsServices);
+  notifications = inject(NotificationService);
 
   shortcut_actions = SHORTCUT_ACTIONS;
 
@@ -74,8 +76,8 @@ export class SettingsPage implements AfterViewInit, OnDestroy {
 
         this.available_bibles.set(available_list);
       })
-      .catch((e) => {
-        console.error(e);
+      .catch(() => {
+        // IpcService ya mostró la notificación del error.
       });
 
     await this.ipc
@@ -100,8 +102,8 @@ export class SettingsPage implements AfterViewInit, OnDestroy {
         const bibles_map = get_bibles_per_language(bibles);
         this.bibles_per_language.set(bibles_map);
       })
-      .catch((e) => {
-        console.error(e);
+      .catch(() => {
+        // IpcService ya mostró la notificación del error.
       });
 
     if (this.select_bible_element) {
@@ -141,14 +143,17 @@ export class SettingsPage implements AfterViewInit, OnDestroy {
           });
         }
 
-        this.ipc
-          .invokeSafe('save_available_list_of_bibles', { bibles: translations })
-          .catch((e) => {
-            console.error(e);
-          });
+        this.ipc.invokeSafe('save_available_list_of_bibles', { bibles: translations }).catch(() => {
+          // IpcService ya mostró la notificación del error.
+        });
       },
       error: (err) => {
-        console.error(err);
+        this.notifications.error({
+          code: 7,
+          kind: 'network',
+          context: 'settings.get_available_bibles',
+          detail: err instanceof Error ? err.message : String(err),
+        });
       },
       complete: () => {
         this.is_loading_available.set(false);
@@ -217,7 +222,15 @@ export class SettingsPage implements AfterViewInit, OnDestroy {
       }
 
       this.download_status.set('error');
-      console.error('Error al descargar la biblia:', error);
+
+      // JSON malformado → formato; cualquier otro fallo → red.
+      const is_syntax = error instanceof SyntaxError;
+      this.notifications.error({
+        code: is_syntax ? 2 : 7,
+        kind: is_syntax ? 'json_format' : 'network',
+        context: 'settings.download_bible',
+        detail: error instanceof Error ? error.message : String(error),
+      });
     }
   }
 
@@ -278,8 +291,8 @@ export class SettingsPage implements AfterViewInit, OnDestroy {
       URL.revokeObjectURL(url);
 
       this.backup_status.set('exported');
-    } catch (error) {
-      console.error('Error al exportar los datos:', error);
+    } catch {
+      // IpcService ya mostró la notificación del error.
       this.backup_status.set('error');
     }
   }
@@ -302,8 +315,8 @@ export class SettingsPage implements AfterViewInit, OnDestroy {
 
       this.backup_status.set('imported');
       window.location.reload();
-    } catch (error) {
-      console.error('Error al importar los datos:', error);
+    } catch {
+      // IpcService ya mostró la notificación del error.
       this.backup_status.set('error');
     } finally {
       input.value = '';

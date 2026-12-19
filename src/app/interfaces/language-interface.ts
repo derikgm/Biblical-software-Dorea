@@ -1,3 +1,5 @@
+import { ErrorKind } from './error-interface';
+
 export interface LanguageOption {
   code: string;
   name: string;
@@ -24,6 +26,9 @@ export interface LanguageSettings {
   bible_empty: string;
   settings?: SettingsOptions;
   shortcuts?: ShortcutsOptions;
+  // Mensajes localizados por tipo de error (`errors.<kind>`), usados por
+  // `NotificationComponent` para traducir los errores del backend.
+  errors?: Partial<Record<ErrorKind, string>>;
 }
 
 export interface ShortcutsOptions {

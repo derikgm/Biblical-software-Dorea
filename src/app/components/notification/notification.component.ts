@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { NotificationService, NotificationType } from '../../services/notification.service';
+import { Notification, NotificationService } from '../../services/notification.service';
+import { LanguageServices } from '../../services/language-services';
 
 @Component({
   selector: 'app-notification',
@@ -12,11 +13,11 @@ import { NotificationService, NotificationType } from '../../services/notificati
         @for (notification of notifications(); track notification.id) {
           <div
             class="notification-toast flex items-start gap-3 px-4 py-3 rounded-lg shadow-lg min-w-[300px] max-w-[450px] animate-slide-in"
-            [class]="typeClass(notification.type)"
+            [ngClass]="notification.type"
             role="alert"
             [attr.aria-live]="notification.type === 'error' ? 'assertive' : 'polite'"
           >
-            <div class="flex-shrink-0 notification-icon" [class]="'icon-' + notification.type">
+            <div class="flex-shrink-0 notification-icon" [ngClass]="'icon-' + notification.type">
               <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                 @switch (notification.type) {
                   @case ('error') {
@@ -52,8 +53,11 @@ import { NotificationService, NotificationType } from '../../services/notificati
             </div>
             <div class="flex-1 min-w-0">
               <p class="text-sm font-medium text-gray-900 dark:text-gray-100">
-                {{ notification.message }}
+                {{ display_message(notification) }}
               </p>
+              @if (display_detail(notification); as detail) {
+                <p class="text-xs opacity-75 mt-0.5 break-words">{{ detail }}</p>
+              }
             </div>
             <button
               type="button"
@@ -130,11 +134,34 @@ import { NotificationService, NotificationType } from '../../services/notificati
 })
 export class NotificationComponent {
   private readonly notificationService = inject(NotificationService);
+  private readonly lang = inject(LanguageServices);
 
   readonly notifications = this.notificationService.notifications;
 
-  typeClass(type: NotificationType): string {
-    return `notification-toast ${type}`;
+  /**
+   * Mensaje a mostrar: para un error tipado del backend se localiza con
+   * `errors.<kind>` del idioma activo; si falta la traducción se usa el
+   * mensaje de respaldo (el detalle técnico).
+   */
+  display_message(notification: Notification): string {
+    const kind = notification.error?.kind;
+
+    if (kind) {
+      const localized = this.lang.data()?.errors?.[kind];
+      if (localized) return localized;
+    }
+
+    return notification.message;
+  }
+
+  /**
+   * Línea secundaria de un error tipado: dónde ocurrió y el detalle técnico.
+   */
+  display_detail(notification: Notification): string | null {
+    if (!notification.error) return null;
+
+    const { context, detail } = notification.error;
+    return detail ? `${context} — ${detail}` : context;
   }
 
   dismiss(id: number): void {
