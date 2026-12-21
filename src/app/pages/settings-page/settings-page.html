@@ -155,36 +155,7 @@
       </button>
     </div>
 
-    @if (download_status() === 'downloading') {
-    <div class="space-y-2">
-      <div
-        class="w-full h-4 rounded-full bg-gray-300 dark:bg-gray-700 overflow-hidden"
-        role="progressbar"
-        aria-label="{{ lang.data()?.settings?.downloading }}"
-        [attr.aria-valuenow]="download_progress()"
-        aria-valuemin="0"
-        aria-valuemax="100"
-      >
-        <div
-          class="h-full bg-blue-400 rounded-full transition-all"
-          [style.width]="download_progress() + '%'"
-        ></div>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <p>{{ lang.data()?.settings?.downloading }} {{ downloading_abbreviation() }}</p>
-        <p>{{ download_progress() }}%</p>
-      </div>
-
-      <button
-        type="button"
-        class="rounded-lg border-2 border-blue-400 text-blue-500 dark:text-blue-400 font-bold px-4 py-2 disabled:opacity-50"
-        (click)="cancel_download()"
-      >
-        {{ lang.data()?.settings?.cancel }}
-      </button>
-    </div>
-    } @else if (download_status() === 'completed') {
+    @if (download_status() === 'completed') {
     <p>{{ lang.data()?.settings?.download_completed }}</p>
     } @else if (download_status() === 'error') {
     <p>{{ lang.data()?.settings?.download_error }}</p>
@@ -220,4 +191,40 @@
     <p>{{ lang.data()?.settings?.no_list }}</p>
     }
   </section>
+
+  <!-- Barra de descarga flotante: siempre visible, sin importar el scroll. -->
+  @if (download_status() === 'downloading') {
+  <div
+    class="surface-raised fixed bottom-4 left-16 z-40 w-80 max-w-[calc(100vw-5rem)] space-y-2 rounded-lg border-2 border-blue-400 p-3 shadow-lg"
+  >
+    <div class="flex items-center justify-between gap-2 text-base font-semibold">
+      <p class="min-w-0 truncate">
+        {{ lang.data()?.settings?.downloading }} {{ downloading_abbreviation() }}
+      </p>
+      <p>{{ download_progress() }}%</p>
+    </div>
+
+    <div
+      class="h-3 w-full overflow-hidden rounded-full bg-gray-300 dark:bg-gray-700"
+      role="progressbar"
+      aria-label="{{ lang.data()?.settings?.downloading }}"
+      [attr.aria-valuenow]="download_progress()"
+      aria-valuemin="0"
+      aria-valuemax="100"
+    >
+      <div
+        class="h-full rounded-full bg-blue-400 transition-all"
+        [style.width]="download_progress() + '%'"
+      ></div>
+    </div>
+
+    <button
+      type="button"
+      class="rounded-lg border-2 border-blue-400 px-4 py-1 text-sm font-bold text-blue-500 dark:text-blue-400"
+      (click)="cancel_download()"
+    >
+      {{ lang.data()?.settings?.cancel }}
+    </button>
+  </div>
+  }
 </div>

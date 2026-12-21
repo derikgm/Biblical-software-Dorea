@@ -39,6 +39,17 @@
         <button
           type="button"
           class="text-center w-full"
+          (click)="keyboard_services.toggle_help()"
+          aria-label="Atajos de teclado"
+        >
+          <ng-icon name="help"></ng-icon>
+        </button>
+      </div>
+
+      <div class="pb-1 border-r-2">
+        <button
+          type="button"
+          class="text-center w-full"
           (click)="this.theme_services.changeTheme()"
           aria-label="Cambiar tema"
         >

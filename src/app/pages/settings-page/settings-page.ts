@@ -215,6 +215,14 @@ export class SettingsPage implements AfterViewInit, OnDestroy {
     try {
       await this.download_bible_stream(bible, controller);
       this.download_status.set('completed');
+
+      // La biblia ya está en disco: se refresca la lista local para que el
+      // botón pase a "Downloaded" y aparezca en el select sin recargar.
+      this.available_bibles.update((list) =>
+        list.some((b) => b.abbreviation === bible.abbreviation)
+          ? list
+          : [...list, { abbreviation: bible.abbreviation, lang: bible.lang }],
+      );
     } catch (error) {
       if (controller.signal.aborted) {
         this.download_status.set('cancelled');

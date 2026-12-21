@@ -6,6 +6,7 @@ import {
   heroMoon,
   heroCog8Tooth,
   heroDocumentText,
+  heroQuestionMarkCircle,
 } from '@ng-icons/heroicons/outline';
 import { ThemeServices } from '../../services/theme-services';
 import { RouterLink, RouterLinkActive } from '@angular/router';
@@ -13,6 +14,7 @@ import { TreeFolderComponent } from '../tree-folder-component/tree-folder-compon
 import { FolderServices } from '../../services/folder-services';
 import { SidebarSettingsServices } from '../../services/sidebar-settings-services';
 import { VerseNavigationComponent } from '../verse-navigation-component/verse-navigation-component';
+import { KeyboardShortcutsServices } from '../../services/keyboard-shortcuts-services';
 
 @Component({
   selector: 'app-sidebar',
@@ -31,6 +33,7 @@ import { VerseNavigationComponent } from '../verse-navigation-component/verse-na
       dark: heroMoon,
       settings: heroCog8Tooth,
       notes: heroDocumentText,
+      help: heroQuestionMarkCircle,
     }),
   ],
 })
@@ -38,6 +41,7 @@ export class SidebarComponent {
   theme_services = inject(ThemeServices);
   folder_services = inject(FolderServices);
   sidebar_settings_services = inject(SidebarSettingsServices);
+  keyboard_services = inject(KeyboardShortcutsServices);
 
   theme_icon = computed(() => (this.theme_services.theme() ? 'dark' : 'light'));
 

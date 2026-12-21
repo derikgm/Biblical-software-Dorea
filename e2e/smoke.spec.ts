@@ -111,6 +111,9 @@ test('carga el shell, el estado vacío de Biblia y la navegación', async ({ pag
   await expect(page.getByRole('link', { name: 'Biblia' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Notas' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Ajustes' })).toBeVisible();
+
+  // El botón de ayuda de atajos vive en el sidebar, encima del tema.
+  await expect(page.getByRole('button', { name: 'Atajos de teclado' })).toHaveCount(1);
 });
 
 test('cambia el idioma a español y lo conserva tras recargar', async ({ page }) => {
@@ -142,4 +145,56 @@ test('muestra las notas del fixture y permite buscarlas', async ({ page }) => {
   await filter.pressSequentially('ejemplo');
 
   await expect(page.getByRole('button', { name: /nota-ejemplo/ })).toBeVisible();
+});
+
+test('muestra la barra de descarga mientras se descarga una biblia', async ({ page }) => {
+  // Lista de descargables con una biblia de prueba y save_bible respondiendo.
+  await page.addInitScript(() => {
+    const internals = (
+      window as unknown as {
+        __TAURI_INTERNALS__: { invoke: (cmd: string, args?: unknown) => Promise<unknown> };
+      }
+    ).__TAURI_INTERNALS__;
+
+    const original_invoke = internals.invoke;
+
+    internals.invoke = (cmd: string, args?: unknown) => {
+      if (cmd === 'get_available_list_of_bibles') {
+        return Promise.resolve([
+          {
+            abbreviation: 'TEST',
+            translation: 'Test Bible',
+            url: 'https://api.getbible.net/v2/test-bible.json',
+            lang: 'en',
+            language: 'English',
+          },
+        ]);
+      }
+
+      if (cmd === 'save_bible') return Promise.resolve(true);
+
+      return original_invoke(cmd, args);
+    };
+  });
+
+  // Respuesta lenta para que la barra se pueda ver durante la descarga.
+  await page.route('https://api.getbible.net/v2/test-bible.json', async (route) => {
+    await new Promise((r) => setTimeout(r, 2500));
+    await route.fulfill({
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({ abbreviation: 'TEST', translation: 'Test Bible' }),
+    });
+  });
+
+  await page.goto('/settings');
+
+  await page.getByRole('button', { name: 'Download', exact: true }).click();
+
+  const progressbar = page.getByRole('progressbar');
+  await expect(progressbar).toBeVisible();
+  await expect(progressbar).toHaveAttribute('aria-valuenow', '0');
+  await expect(page.getByText('Downloading TEST')).toBeVisible();
+
+  await expect(page.getByText('Download completed')).toBeVisible({ timeout: 10_000 });
 });
