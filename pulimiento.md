@@ -888,3 +888,19 @@ Leyenda: `[x]` cumplido · `[ ]` pendiente.
 
 ### 📊 Estado actual del checklist
 - Roadmap de pulimiento §1–14: **cerrado** (ver Lote 20). Lote 21 = feature nueva de notificaciones, fuera del checklist.
+
+---
+
+## ✅ Lote 22 completado — Barra de descarga flotante + botón de atajos en el sidebar
+
+**Trabajo realizado:**
+
+- **Diagnóstico de la barra de descarga:** la barra ya estaba programada (desde `d516ceb`) en la sección de descargas de Ajustes, pero quedaba **arriba del todo** y la lista de 117 tradiciones es muy larga: al pulsar "Download" hondo en la lista, la barra estaba fuera del viewport — por eso nunca se veía.
+- **Barra flotante:** el bloque `downloading` se movió de la sección a una barra **fija abajo-izquierda** (`z-40`, sin tapar los toasts que salen abajo-derecha con `z-50`): porcentaje, nombre de la biblia y botón Cancelar, visible en toda la página sin importar el scroll. Los estados `completed`/`error`/`cancelled` siguen en la sección.
+- **Refresco de lista local:** al completar la descarga la biblia se añade a `available_bibles` (con guardia de duplicados): el botón pasa a "Downloaded" y la biblia aparece en el select de Biblia actual sin recargar.
+- **Botón de atajos reubicado:** el botón "?" de ayuda de atajos se movió del topbar al **sidebar, encima del botón de Sol/Luna**; el topbar queda sin `KeyboardShortcutsServices` ni el icono `help`.
+- **E2E (2 tests nuevos/ampliados):** test de la barra de descarga con respuesta lenta simulada (`page.route` + 2,5 s de retardo + CORS) que aserta `progressbar` visible, `aria-valuenow=0`, "Downloading TEST" y "Download completed"; y aserción en el test de shell de que el botón de atajos existe **una sola vez** (en el sidebar).
+
+### ✅ Validación final
+- **Frontend:** `npm run format` ✅ · `check` ✅ · `lint` ✅ · unit **21/21** ✅ · `build` ✅ · e2e **4/4** ✅.
+- **Backend:** sin cambios.
